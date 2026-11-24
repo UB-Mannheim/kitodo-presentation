@@ -832,6 +832,13 @@ dlfViewerFullTextControl.prototype.showFulltext = function(features) {
  * occurrence in the rendered fulltext is marked, independent of the limited
  * highlight coordinates returned by the search backend.
  *
+ * Both the rendered word and the search term are normalized with
+ * {@link dlfUtils.normalizeText} (and lower-cased) before the comparison,
+ * matching the behaviour of the image highlight
+ * ({@link dlfUtils.searchFeatureCollectionForWords}). This makes historical
+ * spellings such as the long s (`ſ` → `s`) and the umlauts (both the modern
+ * `ä/ö/ü` and the historical `aͤ/aᵉ` forms) light up as well.
+ *
  * @returns {void}
  */
 dlfViewerFullTextControl.prototype.markHighlightWords_ = function() {
@@ -855,9 +862,9 @@ dlfViewerFullTextControl.prototype.markHighlightWords_ = function() {
     var stringEls = $('#' + this.getFullTextScrollElementId()).find('span.string');
     stringEls.removeClass('highlight');
     stringEls.each(function() {
-        var text = $(this).text().toLowerCase();
+        var text = dlfUtils.normalizeText($(this).text()).toLowerCase();
         for (var i = 0; i < words.length; i++) {
-            var word = words[i].trim().toLowerCase();
+            var word = dlfUtils.normalizeText(words[i].trim()).toLowerCase();
             if (word.length > 0 && text.indexOf(word) !== -1) {
                 $(this).addClass('highlight');
                 break;

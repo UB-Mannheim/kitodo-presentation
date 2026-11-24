@@ -740,8 +740,37 @@ dlfUtils.appendUrlParameterAndReload = function (parameterName, parameterValue, 
 };
 
 /**
+ * Variant letters and digits produced by the kraken `german_print` OCR model
+ * (283-char charset, see Zenodo record 10519596), mapped to their plain ASCII
+ * equivalent so that highlighting and full-text search match across writing
+ * styles. Only unambiguous one-to-one substitutions are included; ambiguous
+ * shapes (e.g. `ꝛ` ezh, `ʃ` esh, the private-use glyph U+F2F1, Greek,
+ * fractions and math symbols) are deliberately left untouched.
+ *
+ * @constant {Object.<string,string>}
+ */
+var dlfHistoricalCharMap = {
+  // mathematical italic
+  '𝑒': 'e', '𝑜': 'o',
+  // mathematical script
+  '𝒶': 'a', '𝒷': 'b', '𝒽': 'h', '𝒾': 'i',
+  '𝓀': 'k', '𝓁': 'l', '𝓃': 'n', '𝓅': 'p', '𝓆': 'q', '𝓇': 'r',
+  '𝓈': 's', '𝓉': 't', '𝓊': 'u', '𝓌': 'w', '𝓎': 'y', '𝓏': 'z',
+  // modifier / letter variants
+  'ı': 'i', 'ˢ': 's', 'ʳ': 'r',
+  // superscript digits
+  '⁰': '0', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  // subscript digits
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9'
+};
+
+/**
  * Normalizes historical German spellings to modern letters for text comparison:
- * ä/Ä → ae/Ae, ö/Ö → oe/Oe, ü/Ü → ue/Ue, aͤ/Aͤ (U+0364) → ae/Ae, ß → ss, ẞ → SS, ſ → s
+ * modern umlauts ä/Ä → ae/Ae, ö/Ö → oe/Oe, ü/Ü → ue/Ue;
+ * historical umlauts in two spellings aͤ/Aͤ (base + U+0364) and aᵉ/Aᵉ (base +
+ * U+1D49) → ae/Ae (likewise o/o, u/u); eszett ß → ss, ẞ → SS; long s ſ → s;
+ * plus super-/subscript and mathematical variant letters and digits
+ * (see dlfHistoricalCharMap).
  * Both sides of a comparison must be normalized
  * (query word and OCR/ALTO text), so that any writing style matches.
  *
@@ -754,13 +783,23 @@ dlfUtils.normalizeText = function (text) {
   s = s.replace(/a\u0308/g, 'ae').replace(/A\u0308/g, 'Ae')
   .replace(/o\u0308/g, 'oe').replace(/O\u0308/g, 'Oe')
   .replace(/u\u0308/g, 'ue').replace(/U\u0308/g, 'Ue');
-  // historical umlauts: base + U+0364 (combining graceful trill)
+  // historical umlauts, combining form: base + U+0364 (combining latin small letter e)
   s = s.replace(/a\u0364/g, 'ae').replace(/A\u0364/g, 'Ae')
   .replace(/o\u0364/g, 'oe').replace(/O\u0364/g, 'Oe')
   .replace(/u\u0364/g, 'ue').replace(/U\u0364/g, 'Ue');
+  // historical umlauts, superscript-e form: base + U+1D49 (modifier letter small e)
+  s = s.replace(/a\u1D49/g, 'ae').replace(/A\u1D49/g, 'Ae')
+  .replace(/o\u1D49/g, 'oe').replace(/O\u1D49/g, 'Oe')
+  .replace(/u\u1D49/g, 'ue').replace(/U\u1D49/g, 'Ue');
   // eszett / capital eszett
   s = s.replace(/ß/g, 'ss').replace(/[\u1E9E]/g, 'SS');
   // long s
   s = s.replace(/ſ/g, 's');
+  // super-/subscript and mathematical variant letters/digits.
+  // The `u` flag is required so astral-plane code points (math italic/script,
+  // U+1D4xx, stored as UTF-16 surrogate pairs) match as single code points.
+  s = s.replace(/[𝑒𝑜𝒶𝒷𝒽𝒾𝓀𝓁𝓃𝓅𝓆𝓇𝓈𝓉𝓊𝓌𝓎𝓏ıˢʳ⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/gu, function (ch) {
+    return dlfHistoricalCharMap[ch] || ch;
+  });
   return s;
 };
