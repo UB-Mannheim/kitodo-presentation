@@ -132,3 +132,47 @@ The hook must be installed in this repo; the main repo's
 
 - Sphinx/reST under `Documentation/`; `composer docs:build` (Docker) renders
   to `Documentation-GENERATED-temp/`.
+
+## Commit-Doku: Rebase-Doku-Liste
+
+Auch bei **jedem Rebase/Squash in diesem Repo** (die main-Repo-Doku ist die
+`presentation-commit-doku-*`-Familie) ändern sich SHAs, und zwar **kaskadierend**:
+Jeder Squash erzeugt neue SHAs für **alle Commits oberhalb der Squash-Basis**
+bis HEAD. Die Doku-Dateien sind nach **Commit-Datum** sortiert, die Kaskade ist
+aber **topologisch** — ein Squash im September verschiebt auch Oktober-/November-
+Hashes. **Checke daher bei jedem Rebase die SHAs in ALLEN Doku-Dateien per
+`grep`, nicht nur in dem Teil, dessen Datum den Squash enthält.**
+
+Anzupassende Dokumente (main repo, `doku/`):
+
+- `presentation-commit-doku-00-uebersicht.odt` — zentrale Tabelle (alle SHAs),
+  Teile-Zählungen, Stand-/Squash-Historie am Ende.
+- `presentation-commit-doku-01-teil1-feb-mai-2026.odt`
+- `presentation-commit-doku-02-teil2-juli-august-2026.odt`
+- `presentation-commit-doku-03-teil3-september-2026.odt`
+- `presentation-commit-doku-04-teil4-oktober-2026.odt`
+- `presentation-commit-doku-05-teil5-november-2026.odt`
+  (je Teil: nummerierte Einträge, SHA-Referenzen, Querschnitts-Themenfäden;
+  bei verschmolzenen Einträgen die **laufende Nummerierung** fortsetzen)
+- `presentation-commit-details.md` — kuratierte Sektion + Rebase/Squash-Mapping-Block.
+- `presentation-local-changes.md` — Tabelle (eigene/Upstream-Counts), Commit-Liste,
+  Themen-Zusammenfassung.
+- `presentation-local-changes.odt` — wie `.md` (oft älter als das `.md`, vor der
+  Bearbeitung prüfen, auf welchem Stand sie steht).
+
+Ablauf bei einem Rebase/Squash:
+1. **Backup-Branch** auf den alten HEAD anlegen (`backup/pre-<name>-<yyyymmdd>`).
+2. Rebase/Squash im presentation-Repo (siehe "OpenCode Commit-Attribution":
+   **kein** `OPENCODE_MODEL` für den Rewrite).
+3. **Verifikation**: `git diff <alt-HEAD> <neuer-HEAD>` muss leer sein (Tree
+   unverändert), `git range-diff`, Commit-Zahl, `php -l` für geänderte Dateien.
+4. **SHA-Mapping** alt→neu für **alle** kaskadierten Commits erzeugen (Grundlage
+   für alle Doku-Editionen).
+5. **Doku-Dateien** aus Punkt oben per SHA-Mapping aktualisieren (ODT: `content.xml`
+   in-place im ZIP, andere Teile byte-identisch; danach `unzip -t`). Zählungen
+   (eigene-Commit-Anzahl, Teile-Counts, "über die N Commits") und Stand-/Squash-
+   Historie mit anpassen.
+6. **Submodule-Gitlink** im main repo (`digi/typo3.git`) auf den neuen
+   presentation-HEAD setzen (separater `[MAINTENANCE]`-Commit).
+7. **Kein Push** von OpenCode — der Force-Push auf die betroffenen
+   Remote-Branches erfolgt manuell, erst nach Abschluss **aller** Rebase.
