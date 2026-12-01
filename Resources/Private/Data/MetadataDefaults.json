@@ -138,7 +138,7 @@
         "format": [
             {
                 "format_root": "mods",
-                "xpath": "./mods:originInfo/*[@encoding=\"iso8601\" or @encoding=\"w3cdtf\"][@keyDate=\"yes\"]",
+                "xpath": "./mods:originInfo/*[@encoding=\"iso8601\" or @encoding=\"w3cdtf\"][@keyDate=\"yes\" or @point=\"start\" or @point=\"end\"]",
                 "xpath_sorting": ""
             }
         ],
@@ -183,8 +183,8 @@
         "format": [
             {
                 "format_root": "mods",
-                "xpath": "substring(./mods:originInfo/mods:dateIssued[@keyDate=\"yes\"],1,4)",
-                "xpath_sorting": "substring(./mods:originInfo/mods:dateIssued[@keyDate=\"yes\"],1,4)"
+                "xpath": "substring(./mods:originInfo/mods:dateIssued[@keyDate=\"yes\" or @point=\"start\" or @point=\"end\"],1,4)",
+                "xpath_sorting": "substring(./mods:originInfo/mods:dateIssued[@keyDate=\"yes\" or @point=\"start\" or @point=\"end\"],1,4)"
             }
         ],
         "default_value": "",
