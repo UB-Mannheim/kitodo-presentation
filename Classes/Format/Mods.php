@@ -432,7 +432,7 @@ class Mods implements MetadataInterface
             }
         }
         // Get "year" and "year_sorting" if not specified separately.
-        $years = $this->modsReader->getOriginInfos('./mods:originInfo[not(./mods:edition="[Electronic ed.]")]/mods:dateIssued[@keyDate="yes"]');
+        $years = $this->modsReader->getOriginInfos('[not(./mods:edition="[Electronic ed.]")][./mods:dateIssued[@keyDate="yes"]]');
         // Get "year" and "year_sorting" again if that was to sophisticated.
         if (empty($years)) {
             // Get all dates and assume these are dates of publication.
