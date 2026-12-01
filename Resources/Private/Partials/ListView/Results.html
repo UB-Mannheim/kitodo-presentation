@@ -14,6 +14,7 @@
 <f:variable name="currentPage" value="{pagination.currentPageNumber - 1}" />
 <f:variable name="pageOffset" value="{settings.list.paginate.itemsPerPage * currentPage}" />
 <ol class="tx-dlf-abstracts">
+    <f:comment><f:debug>{_all}</f:debug></f:comment>
     <f:for each="{paginator.paginatedItems}" as="document" iteration="docIterator">
         <f:variable name="metadataTitle" value="{f:if(condition:'{document.title}', then:'{document.title}', else:'{document.metsOrderlabel}')}" />
         <f:variable name="docTitle" value="{f:if(condition:'{metadataTitle}', then:'{metadataTitle}', else:'{f:translate(key: \'general.noTitle\')}')}" />
