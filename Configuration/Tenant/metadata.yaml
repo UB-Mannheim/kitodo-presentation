@@ -1,19 +1,3 @@
-type:
-  format:
-    - format_root: 'IIIF2'
-      xpath: "$.metadata.[?(@.label=='Manifest Type')].value"
-      xpath_sorting: ''
-  default_value: ''
-  wrap: ''
-  index_tokenized: 0
-  index_stored: 1
-  index_indexed: 0
-  index_boost: 1.0
-  is_sortable: 1
-  is_facet: 1
-  is_listed: 1
-  index_autocomplete: 0
-  sorting: 1
 title:
   format:
     - format_root: 'mods'
@@ -35,6 +19,22 @@ title:
   is_facet: 0
   is_listed: 1
   index_autocomplete: 1
+  sorting: 1
+subtitle:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:titleInfo/mods:subTitle'
+      xpath_sorting: './mods:titleInfo/mods:subTitle'
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-subtitle\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-subtitle\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 4.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 1
   sorting: 2
 volume:
   format:
@@ -42,7 +42,7 @@ volume:
       xpath: './mods:part/mods:detail/mods:number'
       xpath_sorting: './mods:part[@type="host"]/@order'
   default_value: ''
-  wrap: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx_dlf_volume\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx_dlf_volume_value\">|</dd>"
   index_tokenized: 0
   index_stored: 1
   index_indexed: 0
@@ -52,22 +52,6 @@ volume:
   is_listed: 1
   index_autocomplete: 0
   sorting: 3
-date:
-  format:
-    - format_root: 'mods'
-      xpath: './mods:originInfo/*[@encoding="iso8601" or @encoding="w3cdtf"][@keyDate="yes"]'
-      xpath_sorting: ''
-  default_value: ''
-  wrap: ''
-  index_tokenized: 0
-  index_stored: 1
-  index_indexed: 1
-  index_boost: 1.0
-  is_sortable: 1
-  is_facet: 0
-  is_listed: 1
-  index_autocomplete: 0
-  sorting: 4
 author:
   format:
     - format_root: 'teiHeader'
@@ -86,7 +70,90 @@ author:
   is_facet: 1
   is_listed: 1
   index_autocomplete: 1
+  sorting: 4
+EditorCorporate:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:name[@type="corporate"]/mods:namePart'
+      xpath_sorting: './mods:name[@type="corporate"]/mods:namePart'
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-corporate\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-corporate\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
   sorting: 5
+branchindustry:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:extension/ns3:ubma/ns3:branchindustry'
+      xpath_sorting: './mods:extension/ns3:ubma/ns3:branchindustry'
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-branchindustry\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-branchindustry\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 6
+date:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:originInfo/*[@encoding="iso8601" or @encoding="w3cdtf"][@keyDate="yes" or @point="start" or @point="end"]'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: ''
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 0
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 7
+year:
+  format:
+    - format_root: 'teiHeader'
+      xpath: './teihdr:fileDesc/teihdr:sourceDesc/teihdr:msDesc/teihdr:head/teihdr:origDate'
+      xpath_sorting: './teihdr:fileDesc/teihdr:sourceDesc/teihdr:msDesc/teihdr:head/teihdr:origDate/@when'
+    - format_root: 'IIIF2'
+      xpath: "$.metadata.[?(@.label=='Date of publication')].value"
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-erscheinungsdatum\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-erscheinungsdatum\">|</dd>"
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 8
+year_short:
+  format:
+    - format_root: 'mods'
+      xpath: 'substring(./mods:originInfo/mods:dateIssued[@keyDate="yes" or @point="start" or @point="end"],1,4)'
+      xpath_sorting: 'substring(./mods:originInfo/mods:dateIssued[@keyDate="yes" or @point="start" or @point="end"],1,4)'
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-erscheinungsdatum-year4\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-erscheinungsdatum-year4\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 9
 place:
   format:
     - format_root: 'teiHeader'
@@ -105,26 +172,7 @@ place:
   is_facet: 1
   is_listed: 1
   index_autocomplete: 0
-  sorting: 6
-year:
-  format:
-    - format_root: 'teiHeader'
-      xpath: './teihdr:fileDesc/teihdr:sourceDesc/teihdr:msDesc/teihdr:head/teihdr:origDate'
-      xpath_sorting: './teihdr:fileDesc/teihdr:sourceDesc/teihdr:msDesc/teihdr:head/teihdr:origDate/@when'
-    - format_root: 'IIIF2'
-      xpath: "$.metadata.[?(@.label=='Date of publication')].value"
-      xpath_sorting: ''
-  default_value: ''
-  wrap: ''
-  index_tokenized: 0
-  index_stored: 1
-  index_indexed: 1
-  index_boost: 1.0
-  is_sortable: 1
-  is_facet: 1
-  is_listed: 1
-  index_autocomplete: 0
-  sorting: 7
+  sorting: 10
 language:
   format:
     - format_root: 'mods'
@@ -140,7 +188,23 @@ language:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 8
+  sorting: 11
+type:
+  format:
+    - format_root: 'IIIF2'
+      xpath: "$.metadata.[?(@.label=='Manifest Type')].value"
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-type\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-type\">|</dd>"
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 1
+  sorting: 12
 collection:
   format:
     - format_root: 'mods'
@@ -153,7 +217,7 @@ collection:
       xpath: "$.metadata.[?(@.label=='Collection')].value"
       xpath_sorting: ''
   default_value: ''
-  wrap: ''
+  wrap: "|\nkey.wrap = <dt>|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-ubma-collection-value\">|</dd>"
   index_tokenized: 1
   index_stored: 0
   index_indexed: 1
@@ -162,7 +226,7 @@ collection:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 9
+  sorting: 13
 owner:
   format:
     - format_root: 'mods'
@@ -184,7 +248,39 @@ owner:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 10
+  sorting: 14
+shelfLocator:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:location/mods:shelfLocator'
+      xpath_sorting: './mods:location/mods:shelfLocator'
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-callnumber ok\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-callnumber\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 15
+description:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:recordInfo/mods:recordInfoNote'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt>|</dt>\nvalue.required = 1\nvalue.wrap = <dd>|</dd>"
+  index_tokenized: 0
+  index_stored: 0
+  index_indexed: 0
+  index_boost: 0.0
+  is_sortable: 0
+  is_facet: 0
+  is_listed: 0
+  index_autocomplete: 0
+  sorting: 16
 purl:
   format:
     - format_root: 'mods'
@@ -203,7 +299,7 @@ purl:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 11
+  sorting: 17
 urn:
   format:
     - format_root: 'mods'
@@ -225,7 +321,39 @@ urn:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 12
+  sorting: 18
+dfgviewer:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:recordInfo/mods:recordIdentifier'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-dfgviewer\">|</dt>\nvalue.required = 1\nvalue.setContentToCurrent = 1\nvalue.typolink.parameter.current = 1\nvalue.typolink.parameter.prepend = TEXT\nvalue.typolink.parameter.prepend.value = https://dfg-viewer.de/show/?tx_dlf%5Bid%5D=https%3a%2f%2fdigi.bib.uni-mannheim.de%2foai%2f%3fverb%3dGetRecord%26metadataPrefix%3dmets%26identifier%3d\nvalue.typolink.extTarget = _blank\nvalue.typolink.title = Titel im DFG-Viewer anzeigen\nvalue.wrap = <dd class=\"tx-dlf-metadata-dfgviewer-value\">|</dd>"
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 0
+  index_boost: 1.0
+  is_sortable: 0
+  is_facet: 0
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 19
+mets:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:identifier[@type="urn"]'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-mets meta_not_show ausblenden\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-mets meta_not_show btn\"><a class=\"metslink\" target=\"_blank\" href=\"/met/|\">METS</a></dd>"
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 0
+  is_facet: 0
+  is_listed: 0
+  index_autocomplete: 0
+  sorting: 20
 opac_id:
   format:
     - format_root: 'mods'
@@ -235,7 +363,7 @@ opac_id:
       xpath: './teihdr:fileDesc/teihdr:publicationStmt/teihdr:idno[@type="opac"]'
       xpath_sorting: ''
   default_value: ''
-  wrap: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-oai\">|</dt>\nvalue.requred = 1\nvalue.setContentToCurrent = 1\nvalue.typolink.parameter.current = 1\nvalue.typolink.parameter.prepend = TEXT\nvalue.typolink.parameter.prepend.value = https%3a%2f%2fdigi.bib.uni-mannheim.de%2foai%2f%3fverb%3dGetRecord%26metadataPrefix%3dmets%26identifier%3d\nvalue.wrap = <dd id=\"tx-dlf-metadata-oai-value\" class=\"tx-dlf-metadata-oai-value\">|</dd>"
   index_tokenized: 0
   index_stored: 0
   index_indexed: 1
@@ -244,7 +372,7 @@ opac_id:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 13
+  sorting: 21
 union_id:
   format:
     - format_root: 'mods'
@@ -263,7 +391,7 @@ union_id:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 14
+  sorting: 22
 record_id:
   format:
     - format_root: 'mods'
@@ -276,7 +404,7 @@ record_id:
       xpath: '$[@id]'
       xpath_sorting: ''
   default_value: ''
-  wrap: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-oai\">|</dt>\nvalue.requred = 1\nvalue.setContentToCurrent = 1\nvalue.typolink.parameter.current = 1\nvalue.typolink.parameter.prepend = TEXT\nvalue.typolink.parameter.prepend.value = https://digi.bib.uni-mannheim.de/oai/?verb=GetRecord&metadataPrefix=mets&identifier=\nvalue.typolink.extTarget = _blank\nvalue.typolink.title = Titel in OAI Schnittstelle anzeigen\nvalue.wrap = <dd id=\"tx-dlf-metadata-oai\" class=\"ppn\">|</dd>"
   index_tokenized: 0
   index_stored: 0
   index_indexed: 1
@@ -285,7 +413,7 @@ record_id:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 15
+  sorting: 23
 prod_id:
   format:
     - format_root: 'mods'
@@ -307,7 +435,7 @@ prod_id:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 16
+  sorting: 24
 coordinates:
   format:
     - format_root: 'mods'
@@ -323,14 +451,14 @@ coordinates:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 17
+  sorting: 25
 license:
   format:
     - format_root: 'mods'
       xpath: './mods:accessCondition[@type="use and reproduction"]/@xlink:href'
       xpath_sorting: ''
   default_value: ''
-  wrap: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-lizenz\">|</dt>\nvalue.required = 1\nvalue.setContentToCurrent = 1\nvalue.typolink.parameter.current = 1\nvalue.typolink.extTarget = _blank\nvalue.typolink.value = Test\nvalue.typolink.returnLast = url\nvalue.wrap = <dd class=\"tx-dlf-metadata-lizenz\"><a target=\"_blank\" title=\"Link zu {$lizensText}\" href=\"|\">Public Domain Mark 1.0</a></dd>"
   index_tokenized: 0
   index_stored: 1
   index_indexed: 1
@@ -339,7 +467,39 @@ license:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 18
+  sorting: 26
+licenseText:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:accessCondition[@type="use and reproduction"]'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: ''
+  index_tokenized: 0
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 0
+  is_facet: 0
+  is_listed: 0
+  index_autocomplete: 0
+  sorting: 26
+notes:
+  format:
+    - format_root: 'mods'
+      xpath: './mods:note[@type="source note"]'
+      xpath_sorting: ''
+  default_value: ''
+  wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-annotation_digital\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-annotation_digital\">|</dd>"
+  index_tokenized: 1
+  index_stored: 1
+  index_indexed: 1
+  index_boost: 1.0
+  is_sortable: 1
+  is_facet: 1
+  is_listed: 1
+  index_autocomplete: 0
+  sorting: 27
 terms:
   format:
     - format_root: 'mods'
@@ -355,7 +515,7 @@ terms:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 19
+  sorting: 28
 restrictions:
   format:
     - format_root: 'mods'
@@ -371,7 +531,7 @@ restrictions:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 20
+  sorting: 29
 out_of_print:
   format:
     - format_root: 'mods'
@@ -387,7 +547,7 @@ out_of_print:
   is_facet: 1
   is_listed: 0
   index_autocomplete: 0
-  sorting: 21
+  sorting: 30
 rights_info:
   format:
     - format_root: 'mods'
@@ -403,23 +563,7 @@ rights_info:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 22
-description:
-  format:
-    - format_root: 'mods'
-      xpath: './mods:recordInfo/mods:recordInfoNote'
-      xpath_sorting: ''
-  default_value: ''
-  wrap: "|\nkey.wrap = <dt>|</dt>\nvalue.required = 1\nvalue.wrap = <dd>|</dd>"
-  index_tokenized: 0
-  index_stored: 0
-  index_indexed: 0
-  index_boost: 0.0
-  is_sortable: 0
-  is_facet: 0
-  is_listed: 0
-  index_autocomplete: 0
-  sorting: 23
+  sorting: 31
 identifier:
   format:
     - format_root: 'mods'
@@ -435,7 +579,7 @@ identifier:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 24
+  sorting: 32
 object_name:
   format:
     - format_root: 'mods'
@@ -451,7 +595,7 @@ object_name:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 25
+  sorting: 33
 object_alternative_names:
   format:
     - format_root: 'mods'
@@ -467,7 +611,7 @@ object_alternative_names:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 26
+  sorting: 34
 object_location:
   format:
     - format_root: 'mods'
@@ -483,7 +627,7 @@ object_location:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 27
+  sorting: 35
 geonames:
   format:
     - format_root: 'mods'
@@ -499,7 +643,7 @@ geonames:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 28
+  sorting: 36
 wikidata:
   format:
     - format_root: 'mods'
@@ -515,7 +659,7 @@ wikidata:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 29
+  sorting: 37
 wikipedia:
   format:
     - format_root: 'mods'
@@ -531,4 +675,4 @@ wikipedia:
   is_facet: 0
   is_listed: 0
   index_autocomplete: 0
-  sorting: 30
+  sorting: 38
