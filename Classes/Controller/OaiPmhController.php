@@ -15,6 +15,7 @@ namespace Kitodo\Dlf\Controller;
 use DateTime;
 use DOMDocument;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Kitodo\Dlf\Common\Helper;
 use Kitodo\Dlf\Common\Solr\Solr;
 use Kitodo\Dlf\Domain\Model\Token;
 use Kitodo\Dlf\Domain\Repository\CollectionRepository;
@@ -248,9 +249,12 @@ class OaiPmhController extends AbstractController
     protected function getMetsData(array $record): string
     {
         $mets = '';
-        // Load METS file.
+        // Load METS file. Helper::getUrl() short-circuits URLs that map to
+        // local files (urlToLocalPath) and avoids an HTTP self-request that
+        // would go through the (potentially saturated) php-fpm pool.
+        $content = Helper::getUrl($record['location']);
         $xml = new \DOMDocument();
-        if ($xml->load($record['location'])) {
+        if (is_string($content) && $xml->loadXML($content)) {
             // Get root element.
             $root = $xml->getElementsByTagNameNS($this->formats['mets']['namespace'], 'mets');
             if ($root->item(0) instanceof \DOMNode) {
