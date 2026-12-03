@@ -53,7 +53,12 @@ final class LinkViewHelper extends AbstractTagBasedViewHelper
         }
 
         $requestData = $this->arguments['requestData'];
-        if (empty($requestData)) {
+        // PR #2197 bailed out as soon as requestData was empty. That also dropped
+        // the PageView table-of-contents links: dfg-viewer renders them with an
+        // empty requestData but a valid additionalParams (tx_dlf[id]/tx_dlf[page]),
+        // which left the TOC empty and unclickable. Only skip link generation when
+        // both requestData and additionalParams are empty.
+        if (empty($requestData) && empty($this->arguments['additionalParams'])) {
             return '';
         }
 
