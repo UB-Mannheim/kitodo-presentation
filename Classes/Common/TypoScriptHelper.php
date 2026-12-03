@@ -183,10 +183,28 @@ class TypoScriptHelper
      */
     public static function getFrontendTypoScript(int $pid): FrontendTypoScript
     {
-        $typo3Version = (new Typo3Version())->getMajorVersion();
-        if ($typo3Version === 13) {
-            return GeneralUtility::makeInstance(TypoScriptHelper::class)->getFrontendTypoScriptV13($pid);
+        // The EL conditions (getDocumentType/isAudio/isVideo) call this several
+        // times per request; each call rebuilt a full FrontendTypoScript by
+        // re-parsing all raw .typoscript files (~3 s). Memoize per request: the
+        // routing attribute object is stable across the request and is not
+        // replaced by withAttribute(); reset the memo when it changes so the
+        // static never leaks a stale FrontendTypoScript across requests.
+        static $currentRouting = null;
+        static $memo = [];
+        $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        $routing = $request instanceof ServerRequestInterface ? $request->getAttribute('routing') : null;
+        if ($routing !== $currentRouting) {
+            $currentRouting = $routing;
+            $memo = [];
         }
-        return TypoScriptHelper::getFrontendTypoScriptV12($pid);
+        if (isset($memo[$pid])) {
+            return $memo[$pid];
+        }
+        $typo3Version = (new Typo3Version())->getMajorVersion();
+        $frontendTypoScript = $typo3Version === 13
+            ? GeneralUtility::makeInstance(TypoScriptHelper::class)->getFrontendTypoScriptV13($pid)
+            : TypoScriptHelper::getFrontendTypoScriptV12($pid);
+        $memo[$pid] = $frontendTypoScript;
+        return $frontendTypoScript;
     }
 }
