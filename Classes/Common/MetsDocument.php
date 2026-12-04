@@ -1400,9 +1400,7 @@ final class MetsDocument extends AbstractDocument
                 $fileId = (string) $fptr->attributes()->FILEID;
                 $area = $fptr->children(self::METS_NAMESPACE)->area;
 
-                if (array_key_exists($fileId, $fileUse)) {
-                    $fileUseValue = $fileUse[$fileId];
-                }
+                $fileUseValue = $fileUse[$fileId] ?? null;
 
                 // Check if file has valid @USE attribute.
                 if (!empty($fileUseValue)) {
