@@ -100,8 +100,12 @@ class ListViewController extends AbstractController
         // with ~300 daily issues) would otherwise render hundreds of child
         // rows per hit and balloon the page (multi-MB HTML, ~30 s render).
         // Collection browsing (no query / fulltext) stays uncapped.
+        // The cap is configurable via TypoScript
+        // (plugin.tx_dlf_listview.settings.list.maxChildren, default 25);
+        // 0 disables the cap.
         $isSearch = !empty($this->search['query']) || !empty($this->search['fulltext']);
-        $this->settings['list']['maxChildren'] = $isSearch ? 25 : 0;
+        $maxChildren = (int)($this->settings['list']['maxChildren'] ?? 0);
+        $this->settings['list']['maxChildren'] = $isSearch ? $maxChildren : 0;
 
         $this->collectionRepository->useStoragePid($this->settings['storagePid']);
         $this->metadataRepository->useStoragePid($this->settings['storagePid']);

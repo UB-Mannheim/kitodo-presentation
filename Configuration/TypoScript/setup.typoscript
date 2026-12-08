@@ -99,12 +99,18 @@ plugin.tx_dlf_pagegrid {
 
 plugin.tx_dlf_listview {
     settings {
-        list.paginate {
-            itemsPerPage = 25
-            insertAbove = 1
-            insertBelow = 1
-            maximumNumberOfLinks = 10
-            section = showResults
+        list {
+            paginate {
+                itemsPerPage = 25
+                insertAbove = 1
+                insertBelow = 1
+                maximumNumberOfLinks = 10
+                section = showResults
+            }
+            # Cap the number of children (volumes/issues) rendered per result
+            # document in a search. 0 disables the cap. Collection browsing
+            # is not capped.
+            maxChildren = 25
         }
     }
 }

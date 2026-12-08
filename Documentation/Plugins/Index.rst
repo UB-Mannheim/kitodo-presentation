@@ -516,6 +516,33 @@ TypoScript Configuration
    :Default:
       showResults
 
+:typoscript:`plugin.tx_dlf_listview.settings.list`
+
+.. t3-field-list-table::
+ :header-rows: 1
+
+ - :Property:
+       Property
+   :Data Type:
+       Data type
+   :Default:
+       Default
+   :Description:
+       Description
+
+ - :Property:
+      maxChildren
+   :Data Type:
+      :ref:`t3tsref:data-type-integer`
+   :Default:
+      25
+   :Description:
+      Maximum number of children (volumes, issues, parts) rendered per result
+      document in a search. Documents with more children than this cap are
+      truncated in the list output; a notice shows the number of displayed
+      versus total children. Set to 0 to disable the cap. Collection browsing
+      (without search query) is not affected by this setting.
+
 FlexForm Configuration
 ^^^^^^^^^^^^^^^^^^^^^^
 
