@@ -665,6 +665,16 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
                         if (!array_key_exists('fulltext', $this->searchParams) || $this->searchParams['fulltext'] != '1') {
                             $documents[$doc['uid']]['page'] = 1;
                             $children = $childrenOf[$doc['uid']] ?? [];
+                            $childrenTotal = count($children);
+                            // Cap the number of children kept (and thus rendered) per
+                            // document. With 0 (default) all children are kept. A
+                            // document whose child count exceeds the cap gets a
+                            // `childrenTotal` marker so the view can show a notice.
+                            $maxChildren = (int)($this->settings['list']['maxChildren'] ?? 0);
+                            if ($maxChildren > 0 && $childrenTotal > $maxChildren) {
+                                $children = array_slice($children, 0, $maxChildren);
+                                $documents[$doc['uid']]['childrenTotal'] = $childrenTotal;
+                            }
 
                             if (!empty($children)) {
                                 $childUids = array_map(

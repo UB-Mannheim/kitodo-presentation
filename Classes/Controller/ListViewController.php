@@ -95,6 +95,14 @@ class ListViewController extends AbstractController
             $this->search['order'] = 'asc';
         }
 
+        // Cap the number of children rendered per result document in a search.
+        // Toplevel documents with many children (e.g. newspaper year volumes
+        // with ~300 daily issues) would otherwise render hundreds of child
+        // rows per hit and balloon the page (multi-MB HTML, ~30 s render).
+        // Collection browsing (no query / fulltext) stays uncapped.
+        $isSearch = !empty($this->search['query']) || !empty($this->search['fulltext']);
+        $this->settings['list']['maxChildren'] = $isSearch ? 25 : 0;
+
         $this->collectionRepository->useStoragePid($this->settings['storagePid']);
         $this->metadataRepository->useStoragePid($this->settings['storagePid']);
 
@@ -134,6 +142,7 @@ class ListViewController extends AbstractController
 
         $this->view->assign('documents', $solrResults);
         $this->view->assign('numResults', $numResults);
+        $this->view->assign('maxChildren', $this->settings['list']['maxChildren'] ?? 0);
         $this->view->assign('page', $currentPage);
         $this->view->assign('lastSearch', $this->search);
         $this->view->assign('sortableMetadata', $sortableMetadata);
