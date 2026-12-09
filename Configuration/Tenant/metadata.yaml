@@ -90,8 +90,8 @@ EditorCorporate:
 branchindustry:
   format:
     - format_root: 'mods'
-      xpath: './mods:extension/ns3:ubma/ns3:branchindustry'
-      xpath_sorting: './mods:extension/ns3:ubma/ns3:branchindustry'
+      xpath: './mods:extension/*[local-name()='ubma']/*[local-name()='branchindustry']'
+      xpath_sorting: './mods:extension/*[local-name()='ubma']/*[local-name()='branchindustry']'
   default_value: ''
   wrap: "|\nkey.wrap = <dt class=\"tx-dlf-metadata-branchindustry\">|</dt>\nvalue.required = 1\nvalue.wrap = <dd class=\"tx-dlf-metadata-branchindustry\">|</dd>"
   index_tokenized: 1
