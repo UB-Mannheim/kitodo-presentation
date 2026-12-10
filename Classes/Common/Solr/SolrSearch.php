@@ -378,11 +378,12 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
     {
         $documents = [];
 
-        // replace array_values with for each to trigger the title check
-        // its necessary to get the title of the parent/grandparent/... if empty
-        // and to set the title of the document
-        foreach ($this->result['documents'] as $document) {
-            $documents[] = $document;
+        // Iterate through offsetGet() to trigger the lazy lookups that a plain
+        // array iteration would skip: it fills in missing toplevel metadata and
+        // the parent/grandparent title for documents whose own title is empty.
+        $count = count($this->result['documents']);
+        for ($i = 0; $i < $count; $i++) {
+            $documents[] = $this->offsetGet($i);
         }
 
         return $documents;
