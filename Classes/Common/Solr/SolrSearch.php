@@ -1209,9 +1209,28 @@ class SolrSearch implements \Countable, \Iterator, \ArrayAccess, QueryResultInte
      */
     private function getSort(): array
     {
-        if (!empty($this->searchParams['orderBy'])) {
+        $orderBy = $this->searchParams['orderBy'] ?? '';
+        $order = $this->searchParams['order'] ?? 'asc';
+
+        if (!empty($orderBy)) {
+            // For field-based sorting the group order is taken from the minimum
+            // of the sort field over ALL matching documents of a group (the
+            // results are grouped by uid), so a stray child value - e.g. a month
+            // or day node carrying a short title_sorting - would drag the whole
+            // toplevel document out of its rightful position. Leading with
+            // `toplevel desc` makes Solr anchor each group on its toplevel
+            // document, so the group is ordered by the toplevel's own value.
+            // Relevance (score) is left untouched: there the group must be
+            // anchored on the best-matching page, not on the toplevel row.
+            if ($orderBy !== 'score') {
+                return [
+                    'toplevel' => 'desc',
+                    $orderBy => $order,
+                ];
+            }
+
             return [
-                $this->searchParams['orderBy'] => $this->searchParams['order'],
+                $orderBy => $order,
             ];
         }
 
