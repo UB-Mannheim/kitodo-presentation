@@ -34,11 +34,13 @@ Make sure you have TYPO3 and Apache Solr already running.
 
 a. Get the latest release ("jar" file) from https://github.com/dbmdz/solr-ocrhighlighting/releases. Version 0.9.1 is the minimum version number. Make sure to pick the right file for Solr 8 or 9 respectively.
 
-b. Copy the jar file (e.g. `solr-ocrhighlighting-0.9.1.jar`) to the `modules/ocrsearch/lib/` directory of your Apache Solr.
+b. Copy the jar file (e.g. :file:`solr-ocrhighlighting-0.9.1.jar`) to the directory :file:`modules/ocrsearch/lib/` (Solr 9) or :file:`contrib/ocrsearch/lib/` (Solr 8) in the installation directory of your Apache Solr. Create the directory if it does not exist.
 
-c. Copy the `schema.xml` and `solrconfig.xml` from `Configuration/ApacheSolr/configsets/dlf/conf/` to `$SOLR_HOME/configsets/dlf/`.
+c. Copy the directory :file:`Configuration/ApacheSolr/configsets/dlf` of this extension to :file:`$SOLR_HOME/configsets/`. With Solr 8, replace :file:`solrconfig.xml` in :file:`$SOLR_HOME/configsets/dlf/conf/` by :file:`solrconfig_8.11.2.xml`.
 
 d. Restart Solr.
+
+The same steps with example commands are described in :ref:`configuration-solr`.
 
 
 Composer Mode
@@ -46,7 +48,7 @@ Composer Mode
 
 It is highly recommended to install this extension by using composer. This is the only supported way.
 
-Please run the following commands in your webroot where the TYPO3 :file:`composer.json` is located:
+Please run the following commands in the project directory where the TYPO3 :file:`composer.json` is located:
 
 .. rst-class:: bignums-xxl
 
@@ -60,18 +62,25 @@ Please run the following commands in your webroot where the TYPO3 :file:`compose
 
       When your site runs on **PHP 8.5**, pin the platform version first so
       that Composer resolves the dependencies as if it ran on PHP 8.4 (the
-      extension's :file:`composer.json` allows PHP 8.2 to 8.4 only):
+      :file:`composer.json` of the released extension allows PHP 8.2 to 8.4
+      only):
 
       .. code-block:: shell
 
           composer config platform.php 8.4.99
 
-#. Install and Activate the Extension
+#. Set up the Extension
+
+   Composer already activates the extension. The following command creates the
+   database tables.
 
    .. code-block:: shell
 
-      composer install
-      ./vendor/bin/typo3 extension:activate dlf
+      ./vendor/bin/typo3 extension:setup --extension=dlf
+
+#. Configure the Extension
+
+   Continue with the :ref:`system setup <system_setup>`.
 
 
 .. _requirements:
@@ -100,6 +109,26 @@ Upgrade
 *******
 
 This section contains version specific instructions on upgrading an existing Kitodo.Presentation installation.
+
+Version 3.2 -> 3.3
+==================
+
+Version 3.3 introduces the usage of the OCR Highlighting Plugin for Solr. The plugin can be found at
+GitHub: https://github.com/dbmdz/solr-ocrhighlighting. This plugin is now mandatory if you are using the full text feature.
+
+Please note: The full text is stored in Solr index in a XML format (`MiniOCR <https://dbmdz.github.io/solr-ocrhighlighting/0.8.0/formats/#miniocr>`_).
+This increases the demand for storage space. You should therefore monitor the disk usage during reindexing.
+
+Steps to Upgrade
+----------------
+
+a. Get the latest release ("jar"-file) from https://github.com/dbmdz/solr-ocrhighlighting/releases. Version 0.8.0 is the minimum version number for Kitodo.Presentation 3.3. Make sure to pick the right file for Solr 7/8.
+b. Copy the jar-file (e.g. "solr-ocrhighlighting-0.8.0-solr78.jar") to the contrib/ocrsearch/lib/ directory of your Solr.
+c. Copy the updated schema.xml to your Solr configset in $SOLR_HOME/configsets/dlf/conf/
+d. Copy the schema.xml from EXT:dlf/Configuration/ApacheSolr/configsets/dlf/conf/ to all of your Solr cores. E.g. $SOLR_HOME/data/dlfCore0/conf/
+e. Restart Solr.
+f. Reindex all documents. This can be done by the kitodo:reindex CLI command with the '-a' (all) flag. See: :ref:`reindex_collections`.
+
 
 Version 3.3 -> 4.0
 ==================
@@ -168,7 +197,7 @@ a TypoScript extension template on the page with the oai-pmh plugin and include 
 Plugin Page Grid
 ----------------
 
-The plugin use the fluid widget.paginate viewhelper now. The markup has changed. You need to check and adopt your design.
+The plugin uses the fluid widget.paginate viewhelper now. The markup has changed. You need to check and adapt your design.
 
 The pagination can be configured by TypoScript. The flexform setting `limit` is changed to default `paginate.itemsPerPage`.
 
@@ -222,45 +251,25 @@ Other Changes
 *  jQuery and OpenLayers have been updated. If you manually include them, update the paths.
 
 
-Version 3.2 -> 3.3
-==================
-
-Version 3.3 introduce the usage of the OCR Highlighting Plugin for Solr. The plugin can be found at
-GitHub: https://github.com/dbmdz/solr-ocrhighlighting. This plugin is now mandatory if you are using the full text feature.
-
-Please note: The full text is stored in Solr index in a XML format (`MiniOCR <https://dbmdz.github.io/solr-ocrhighlighting/0.8.0/formats/#miniocr>`_).
-This will rise the demand for storage space. You should therefore monitor the disc usage during reindexing.
-
-Steps to Upgrade
-----------------
-
-a. Get the latest release ("jar"-file) from https://github.com/dbmdz/solr-ocrhighlighting/releases. Version 0.8.0 is the minimum version number. Make sure to pick the right file for Solr 7/8.
-b. Copy the jar-file (e.g. "solr-ocrhighlighting-0.8.0-solr78.jar") to the contrib/ocrsearch/lib/ directory of your Solr.
-c. Copy the updated schema.xml to your Solr configsets in $SOLR_HOME/configsets/dlf/
-d. Copy the schema.xml from EXT:dlf/Configuration/ApacheSolr/configsets/dlf/conf/ to all of your Solr cores. E.g. $SOLR_HOME/data/dlfCore0/conf/
-e. Restart Solr.
-f. Reindex all documents. This can be done by the kitodo:reindex CLI command with the '-a' (all) flag. See: :ref:`reindex_collections`.
-
-
 Version 5.0 -> 5.1
 ==================
 
 Version 5.1 supports Apache Solr 9 (9.4+) now, a revised configuration for Apache Solr 8 (8.11+) is included and support for Apache Solr 7 and earlier is dropped.
 
 Steps to Upgrade to Solr 9.4+
-----------------
+-----------------------------
 
 a. Get the latest release ("jar"-file) from https://github.com/dbmdz/solr-ocrhighlighting/releases. Version 0.9.1 is the minimum version number. Make sure to pick the right file for Solr 9.
 b. Copy the jar-file (e.g. "solr-ocrhighlighting-0.9.1.jar") to the modules/ocrsearch/lib/ directory of your Solr.
-c. Copy the updated schema.xml and solrconfig.xml to your Solr configsets in $SOLR_HOME/configsets/dlf/
+c. Copy the updated schema.xml and solrconfig.xml to your Solr configset in $SOLR_HOME/configsets/dlf/conf/
 d. Restart Solr.
 e. Reindex all documents. This can be done by the kitodo:reindex CLI command with the '-a' (all) flag. See: :ref:`reindex_collections`.
 
 Steps to Upgrade to Solr 8.11+
-----------------
+------------------------------
 
-a. Copy the updated schema.xml and solrconfig_8.11.2.xml to your Solr configsets in $SOLR_HOME/configsets/dlf/
-b. Rename solrconfig_8.11.2.xml in $SOLR_HOME/configsets/dlf/ to solrconfig.xml
+a. Copy the updated schema.xml and solrconfig_8.11.2.xml to your Solr configset in $SOLR_HOME/configsets/dlf/conf/
+b. Rename solrconfig_8.11.2.xml in $SOLR_HOME/configsets/dlf/conf/ to solrconfig.xml
 c. Restart Solr.
 d. Reindex all documents. This can be done by the kitodo:reindex CLI command with the '-a' (all) flag. See: :ref:`reindex_collections`.
 
@@ -274,18 +283,19 @@ Plugin Collection
 -----------------
 
 The Collection plugin can now be used to display a list of collections or overview of a single collection. The list of collections will be
-displayed if more than one collection is inserted to the :code:`collections` setting in the FlexForm. There exists possibility to still
-display the list of collections even if only one collection is inserted, by checking the FlexForm setting :code:`showSingle`.
+displayed if more than one collection is selected in the :code:`collections` setting in the FlexForm. If the FlexForm setting
+:code:`showSingle` is checked, the first selected collection is shown directly instead of the list.
 
 Version 5.1 & Version 6.0 -> 7.0
-==================
+================================
 
 Version 7.0 introduces a new Solr field :code:`structure_path`, that provides context in the ListView about where search results appear in
 the structure tree. Indexing requires the field to be present in your running Solr instance, thus making the update of the schema.xml mandatory.
 
 Steps to Update your Solr schema.xml
----------------
-a. Copy the updated schema.xml to your Solr configsets in $SOLR_HOME/configsets/dlf/
+------------------------------------
+
+a. Copy the updated schema.xml to your Solr configset in $SOLR_HOME/configsets/dlf/conf/
 b. Restart Solr.
 c. Reindex all documents in order to profit from the new field. This can be done by the kitodo:reindex CLI command with the '-a' (all) flag. See: :ref:`reindex_collections`.
 
@@ -301,16 +311,15 @@ Plugin ListView
 The ListView plugin has now a new setting 'Show breadcrumb/path to result location within the structure map', which is deactivated by default.
 When activated the search results will display a string similar to a breadcrumb, that shows the label or type of the parents structures up to
 but excluding the toplevel structure. The structure path will always be generated during indexing, the plugin settings toggle whether it will
-be displayed or not. Documents that not have been reindexed yet will not display a structure path.
+be displayed or not. Documents that have not been reindexed yet will not display a structure path.
 
 *******
 Logging
 *******
 
-The application uses default `TYPO3 logging framework <https://docs.typo3.org/m/typo3/reference-coreapi/9.5/en-us/ApiOverview/Logging/Index.html>`_.
-It writes logs to the typo3_xyz.log file placed in  :file:`<project-root>/var/log/` (Composer
-based installation).
+The application uses default `TYPO3 logging framework <https://docs.typo3.org/m/typo3/reference-coreapi/13.4/en-us/ApiOverview/Logging/Index.html>`_.
+It writes logs to the :file:`typo3_<hash>.log` file placed in :file:`<project-root>/var/log/`.
 
-You influence the Loglevel by overwriting the :code:`writerConfiguration` in
+You can change the log level by overwriting the :code:`writerConfiguration` in
 :code:`$GLOBALS['TYPO3_CONF_VARS']['LOG']['writerConfiguration']`. Have a look at the
-documentation: https://docs.typo3.org/m/typo3/reference-coreapi/9.5/en-us/ApiOverview/Logging/Configuration/Index.html#writer-configuration
+documentation: https://docs.typo3.org/m/typo3/reference-coreapi/13.4/en-us/ApiOverview/Logging/Configuration/Index.html#writer-configuration

@@ -82,6 +82,6 @@ multi-document grid. The two are mutually exclusive views of the same page,
 selected by the :code:`tx_dlf[multiview]` request parameter. When it is set,
 the :code:`dlf_multiview` grid (a draggable set of iframes, each embedding the
 page viewer for one document) is rendered instead of the single viewer. The
-toolbox **Add document** tool (:code:`multiViewAddSourceTool`) is what normally
-adds the current document to the grid. See the :ref:`Multi View <multiview>`
+toolbox **Add document** tool (:code:`multiViewAddSourceTool`) has an input field
+for the URL of a document and adds that document to the grid. See the :ref:`Multi View <multiview>`
 plugin chapter for the plugin itself.

@@ -107,8 +107,9 @@ The command `kitodo:index` is used for indexing a single document::
        no
    :Description:
        The document is added to the index by a soft commit instead of a hard
-       commit, which is faster but makes the document visible to searches
-       only after a later hard commit or index optimization.
+       commit, which is faster. The change is visible to searches at once,
+       but it can be lost if Solr stops before the next hard commit. Run
+       `kitodo:optimize --commit` after all commands to make it permanent.
    :Example:
 
  - :Option:
@@ -135,7 +136,7 @@ Reindex collections
 -------------------
 
 With the command `kitodo:reindex` it is possible to reindex one or more
-collections or even to reindex all documents on the given page.::
+collections or even to reindex all documents on the given page::
 
     # reindex collection with uid 1 on page 123 with solr core 'dlfCore1'
     # short notation
@@ -197,7 +198,7 @@ collections or even to reindex all documents on the given page.::
    :Required:
        no
    :Description:
-       With this option, all documents from the given page will be reindex.
+       With this option, all documents from the given page will be reindexed.
    :Example:
 
  - :Option:
@@ -262,7 +263,7 @@ collections or even to reindex all documents on the given page.::
        no
    :Description:
        With this option, all documents beginning from given value for the given page
-       will be reindex.
+       will be reindexed.
 
        Used when it is expected that memory problems can appear due to the high
        amount of documents.
@@ -293,8 +294,9 @@ collections or even to reindex all documents on the given page.::
        no
    :Description:
        The documents are added to the index by a soft commit instead of a
-       hard commit, which is faster but they are visible to searches only
-       after a later hard commit or index optimization.
+       hard commit, which is faster. The change is visible to searches at once,
+       but it can be lost if Solr stops before the next hard commit. Run
+       `kitodo:optimize --commit` after all commands to make it permanent.
    :Example:
 
  - :Option:
@@ -320,7 +322,7 @@ Harvest OAI-PMH interface
 -------------------------
 
 With the command `kitodo:harvest` it is possible to harvest an OAI-PMH
-interface and index all fetched records.::
+interface and index all fetched records::
 
     # example
     ./vendor/bin/typo3 kitodo:harvest --owner=<UID> --pid=<PID> --solr=<CORE> --from=<timestamp> --until=<timestamp> --set=<set>
@@ -420,8 +422,9 @@ OAI-PMH base URL (e.g. https://digital.slub-dresden.de/oai/).
        no
    :Description:
        The documents are added to the index by a soft commit instead of a
-       hard commit, which is faster but they are visible to searches only
-       after a later hard commit or index optimization.
+       hard commit, which is faster. The change is visible to searches at once,
+       but it can be lost if Solr stops before the next hard commit. Run
+       `kitodo:optimize --commit` after all commands to make it permanent.
    :Example:
 
  - :Option:
@@ -444,7 +447,7 @@ OAI-PMH base URL (e.g. https://digital.slub-dresden.de/oai/).
    :Example:
 
 Delete single document
----------------------
+----------------------
 
 The command `kitodo:delete` is used for deleting a single document::
 
@@ -505,14 +508,15 @@ The command `kitodo:delete` is used for deleting a single document::
        no
    :Description:
        The deletion from the index is done by a soft commit instead of a
-       hard commit, which is faster but the change is visible to searches
-       only after a later hard commit or index optimization.
+       hard commit, which is faster. The change is visible to searches at once,
+       but it can be lost if Solr stops before the next hard commit. Run
+       `kitodo:optimize --commit` after all commands to make it permanent.
    :Example:
 
 Commit and/or optimize index
--------------------------
+----------------------------
 
-With the command `kitodo:optimize` it is possible to hard commit documents to and/or optimize the index.::
+With the command `kitodo:optimize` it is possible to hard commit documents to and/or optimize the index. At least one of the options `--commit` and `--optimize` must be given::
 
     # example
     ./vendor/bin/typo3 kitodo:optimize --solr=<CORE> --commit --optimize
@@ -582,7 +586,7 @@ Build search suggestions
 The search plugin shows suggestions while typing a search query (setting ``suggest``). Suggestions are taken from
 the values of all metadata marked with "Use for search suggestion?" in their metadata record (by default title and
 author). Solr does not update these suggestions automatically when documents are indexed. The command
-`kitodo:suggestBuild` instructs Solr to built suggestions from the current index::
+`kitodo:suggestBuild` instructs Solr to build suggestions from the current index::
 
     # example
     ./vendor/bin/typo3 kitodo:suggestBuild --solr=<CORE>
@@ -632,7 +636,7 @@ the first time, no suggestions are shown.
 .. _indexing_fulltexts:
 
 Indexing full texts
-==================
+===================
 
 Full texts must be provided in the ``FULLTEXT`` file group within the METS. Kitodo.Presentation supports the ALTO and TEI format for indexing full texts.
 

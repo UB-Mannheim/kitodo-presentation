@@ -158,9 +158,9 @@ The script applies several workarounds that a fresh install otherwise needs:
 * :typoscript:`plugin.tx_dlf_metadata.settings.separator` set, because that
   setting has no default and the metadata controller crashes on multivalued
   metadata when it is null.
-* The FE :code:`cacheHash.requireCacheHashPresenceParameters['tx_dlf[id]']`
-  and :code:`pageNotFoundOnCHashError = 0` so a viewer request carrying
-  :code:`tx_dlf[id]` renders uncached instead of 404ing on the missing cHash.
+* The frontend setting :code:`pageNotFoundOnCHashError = 0`, so a viewer request
+  carrying :code:`tx_dlf[id]` renders uncached instead of returning error 404
+  because of the missing cHash.
 * The extension setting :code:`general.urlAllowList` contains the host of the
   sample data, because documents from hosts with a private address such as
   :code:`127.0.0.1` are refused otherwise.

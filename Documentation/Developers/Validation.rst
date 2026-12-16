@@ -1,13 +1,13 @@
-===============
+==========
 Validation
-===============
+==========
 
 .. contents::
     :local:
     :depth: 2
 
 Validators
-=======
+==========
 
 DOMDocumentValidationStack
 --------------------------
@@ -69,9 +69,9 @@ To use the validator, the XSL Schematron must be available alongside the XSL pro
 .. _DOMDocumentValidation Middleware:
 
 DOMDocumentValidation Middleware
-=======
+================================
 
-``Kitodo\Dlf\Validation\DOMDocumentValidation`` middleware must be used by setting the ``middleware`` parameter to ``dlf/dom-document-validation``. Additionally, the ``url`` parameter must contain the URL of the DOMDocument content to be validated, and the ``validationType`` parameter must specify the corresponding validation configuration type.
+The ``Kitodo\Dlf\Middleware\DOMDocumentValidation`` middleware must be used by setting the ``middleware`` parameter to ``dlf/dom-document-validation``. Additionally, the ``url`` parameter must contain the URL of the DOMDocument content to be validated, and the ``validationType`` parameter must specify the corresponding validation configuration type.
 
 .. note::
 
@@ -181,4 +181,5 @@ YAML Example
       className: 'Slub\Dfgviewer\Validation\MetsUrlExistenceValidator'
       configuration:
         excludeHosts: 'dfg-viewer.de,www.loc.gov,id.loc.gov,www.openarchives.org,purl.org,www.w3.org'
-      disabled: true
+      # must be a string: the boolean value true is ignored
+      disabled: 'true'

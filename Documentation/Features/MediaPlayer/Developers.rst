@@ -38,7 +38,7 @@ This plan got dropped, and instead the frontend distinguishes between video and 
 SlubMediaPlayer
 ---------------
 
-``class SlubMediaPlayer`` derives from ``DlfMediaPlayer`` to customize and extend it, and to integrate it into the the *Digital Collections* page view.
+``class SlubMediaPlayer`` derives from ``DlfMediaPlayer`` to customize and extend it, and to integrate it into the *Digital Collections* page view.
 Currently, its tasks are:
 
 *  Read the initial timecode from the URL and pass it to ``DlfMediaPlayer``.
@@ -63,7 +63,7 @@ The player can be localized via TYPO3/XLIFF language files.
    which in particular supports pluralization, enumerations (via ``select``), number formatting (e.g., percentages), and named placeholders.
    On the client, the strings are processed using the `Intl MessageFormat <https://www.npmjs.com/package/intl-messageformat>`__ library from FormatJS.
 
-   (Consideration/TODO: Pre-process translation strings into JavaScript functions to dispense of the library and reduce bundle size.)
+   (Consideration/TODO: Pre-process translation strings into JavaScript functions to dispense with the library and reduce bundle size.)
 
 *  The translations are collected and serialized into a JSON string in the ``MediaPlayerConfigViewHelper``.
    The result array also contains the two-letter ISO code, which is passed to Shaka Player's UI.

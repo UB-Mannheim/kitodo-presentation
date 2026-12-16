@@ -20,7 +20,7 @@ About Kitodo.Presentation
 *************************
 
 Kitodo.Presentation is a powerful framework for building a METS- or IIIF-based
-digital library. It is highly customizable through an user-friendly backend and
+digital library. It is highly customizable through a user-friendly backend and
 flexible design templates.
 
 Since it is based on the great free and open source Content Management System
@@ -32,7 +32,7 @@ requirements for presenting digitized media: books, archivalia, digital
 depositary copies, manuscripts and letters, prints, newspapers and magazines,
 as well as 3D objects and audio or video content.
 
-Download of current version is `available on GitHub <https://github.com/kitodo/kitodo-presentation>`_.
+The current version is `available on GitHub <https://github.com/kitodo/kitodo-presentation>`_.
 
 ***********************************
 Libraries using Kitodo.Presentation
@@ -50,7 +50,7 @@ Amongst others Kitodo.Presentation is known to be used on the following digital 
 * `UB "Georgius Agricola" at the TU Bergakademie Freiberg <https://digital.ub.tu-freiberg.de/>`_
 * `UB Mannheim <https://digi.bib.uni-mannheim.de/>`_
 * `Universitätsbibliothek der LMU München <https://digi.ub.uni-muenchen.de/>`_
-* `Württembergische Landesbibliothek Stuttgart <http://digital.wlb-stuttgart.de/>`_
+* `Württembergische Landesbibliothek Stuttgart <https://digital.wlb-stuttgart.de/>`_
 
 In Kitodo.Presentation, the METS/MODS formats are flexible. Digital collections
 can be configured for any METS-based format, e.g. METS/TEI for manuscripts.

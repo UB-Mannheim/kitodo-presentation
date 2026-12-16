@@ -34,7 +34,8 @@ How it works
   (:code:`/<core>/select`) and the update endpoint
   (:code:`/<core>/update`) that the real indexer pushes documents to.
 * The documents to search over are the local sample documents; they are
-  "indexed" by the regular indexer into the emulator's in-memory JSON catalog.
+  "indexed" by the regular indexer into the emulator's catalog, a JSON file
+  (:file:`.solr-catalog.json`) in the data directory.
 
 The page
 ========

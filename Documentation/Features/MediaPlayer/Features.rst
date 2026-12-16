@@ -47,14 +47,14 @@ Supported gestures:
 
 *  All input methods
 
-   *  Double click/tap left or right of video, but keep pressed: Rewind or fast-forward (four times original speed)
+   *  Double click/tap the left or right of the video, but keep pressed: Rewind or fast-forward (four times original speed)
    *  Press and hold: Scrub through video
-   *  Natural swipe left/right: Jump by the configured amount  (10 seconds by default)
+   *  Natural swipe left/right: Jump by the configured amount (``seekStep``, 5 seconds by default)
 
 *  Touch only
 
    *  Double tap left or right of the video: Jump by the configured amount
-   *  Double tap middle of video (outside of big play button): Switch to fullscreen mode
+   *  Double tap the middle of the video (outside of big play button): Switch to fullscreen mode
 
 *  Mouse only
 

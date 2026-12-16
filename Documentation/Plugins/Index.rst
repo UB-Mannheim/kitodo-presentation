@@ -48,17 +48,34 @@ The following TypoScript defines additional paths inside an "example" extension:
 
 In this example, you place the customized fluid template into this file::
 
-   EXT:example/Resources/Private/Plugins/Kitodo/Partials/Navigation/Main.html
+   EXT:example/Resources/Private/Plugins/Kitodo/Templates/Navigation/Main.html
 
+
+.. _plugin-annotation:
 
 Annotation
 ----------
 
 The Annotation plugin lists, for the current page, the annotations that an
 external annotation server has stored for the document. The annotations are
-fetched through the IIIF Annotation API.
+only requested for METS documents that contain a MODS identifier of the type
+``purl``.
 
-:typoscript:`plugin.tx_dlf_annotation.settings.`
+The plugin has no settings of its own. The base URL of the annotation server is
+set for the whole installation by the value :code:`annotationServerUrl` in the
+:ref:`extension configuration <extension-configuration>`. If it is empty, no
+annotations are requested.
+
+.. note::
+
+   The setting :typoscript:`plugin.tx_dlf_annotation.settings.apiUrl`, which is
+   part of the TypoScript template, is not evaluated.
+
+
+Basket
+------
+
+:typoscript:`plugin.tx_dlf_basket.settings.`
 
 .. t3-field-list-table::
  :header-rows: 1
@@ -73,55 +90,37 @@ fetched through the IIIF Annotation API.
       Description
 
  - :Property:
-      apiUrl
-   :Data Type:
-      :ref:`t3tsref:data-type-string`
-   :Default:
-
-   :Description:
-      Base URL of the IIIF annotation server that provides the annotations
-      for the documents. If it is empty, no annotations are requested.
-
-
-Basket
-------
-
-:typoscript:`plugin.tx_dlf_basket.`
-
-.. t3-field-list-table::
- :header-rows: 1
-
- - :Property:
-      Property
-   :Data Type:
-      Data type
-   :Default:
-      Default
-
- - :Property:
       pregeneration
    :Data Type:
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Request the generation of the PDF files in advance, before the user downloads them.
 
  - :Property:
       pdfgenerate
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      URL of the service that generates the PDF files, without parameters.
 
  - :Property:
       pdfdownload
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      URL of the service that delivers the PDF files, without parameters.
 
  - :Property:
       pdfprint
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      URL of the service that prints the PDF files, without parameters.
 
  - :Property:
       pdfparams
@@ -129,6 +128,8 @@ Basket
       :ref:`t3tsref:data-type-string`
    :Default:
       ##docId##,##startpage##,##endpage##,##startx##,##starty##,##endx##,##endy##,##rotation##
+   :Description:
+      Parameters that are appended to the URLs above. The placeholders are replaced by the values of the basket entry.
 
  - :Property:
       pdfparamseparator
@@ -136,6 +137,8 @@ Basket
       :ref:`t3tsref:data-type-string`
    :Default:
       `*`
+   :Description:
+      Separator between the parameters of several documents.
 
  - :Property:
       basketGoToButton
@@ -143,13 +146,16 @@ Basket
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show a button that leads to the basket page.
 
  - :Property:
       targetBasket
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
-
+   :Description:
+      ID of the page with the *Basket* plugin.
 
 Calendar
 --------
@@ -202,12 +208,16 @@ now.
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       initialDocument
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the document that is shown if no document was requested, e.g. a newspaper or ephemera.
 
  - :Property:
       showEmptyYears
@@ -215,6 +225,8 @@ now.
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show years without issues.
 
  - :Property:
       showEmptyMonths
@@ -222,7 +234,16 @@ now.
       :ref:`t3tsref:data-type-boolean`
    :Default:
       1
+   :Description:
+      Show months without issues.
 
+ - :Property:
+      targetPid
+   :Data Type:
+      :ref:`t3tsref:data-type-integer` (page ID)
+   :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
 Collection
 ----------
@@ -253,6 +274,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       25
+   :Description:
+      Number of entries per page.
 
  - :Property:
       insertAbove
@@ -260,6 +283,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation above the list.
 
  - :Property:
       insertBelow
@@ -267,6 +292,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation below the list.
 
  - :Property:
       maximumNumberOfLinks
@@ -274,6 +301,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       10
+   :Description:
+      Maximum number of page links in the page navigation.
 
  - :Property:
       section
@@ -281,6 +310,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-string`
    :Default:
       showResults
+   :Description:
+      ID of the HTML element to which the links of the page navigation jump.
 
 FlexForm Configuration
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -289,22 +320,38 @@ FlexForm Configuration
  :header-rows: 1
 
  - :Property:
+      Property
+   :Data Type:
+      Data type
+   :Default:
+      Default
+   :Description:
+      Description
+
+ - :Property:
       collections
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      UIDs of the collections to show. If empty, all collections are shown.
 
  - :Property:
       solrcore
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the Solr core.
 
  - :Property:
       showUserDefined
    :Data Type:
-      :ref:`t3tsref:data-type-integer`
+      :ref:`t3tsref:data-type-boolean`
    :Default:
+      0
+   :Description:
+      Also show collections that were defined by frontend users.
 
  - :Property:
       showSingle
@@ -312,6 +359,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show the first collection selected in ``collections`` directly, instead of a list of collections.
 
  - :Property:
       showOverview
@@ -319,6 +368,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       1
+   :Description:
+      Show the overview (description) in the view of a single collection.
 
  - :Property:
       showDocuments
@@ -326,6 +377,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       1
+   :Description:
+      Show the documents in the view of a single collection.
 
  - :Property:
       randomize
@@ -333,18 +386,32 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show the collections in random order.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *List View* plugin.
 
  - :Property:
       targetFeed
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Feeds* plugin.
+
+ - :Property:
+      targetPidPageView
+   :Data Type:
+      :ref:`t3tsref:data-type-integer` (page ID)
+   :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
 Embedded 3D Viewer
 ------------------
@@ -387,6 +454,13 @@ FlexForm Configuration
    :Description:
       Override the default viewer from the extension configuration (see :ref:`Embedded 3D Viewer Configuration`) with a supported viewer (from the "dlf_3d_viewers" directory).
 
+ - :Property:
+      queryString
+   :Data Type:
+      :ref:`t3tsref:data-type-string`
+   :Description:
+      Query string that is appended to the URL of the embedded viewer.
+
 Feeds
 -----
 
@@ -411,12 +485,16 @@ The TypoScript part is necessary to switch the page rendering to a different pag
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       collections
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      UIDs of the collections that may be requested if ``excludeOtherCollections`` is set.
 
  - :Property:
       excludeOtherCollections
@@ -424,12 +502,18 @@ The TypoScript part is necessary to switch the page rendering to a different pag
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Return an empty feed if a collection is requested (``tx_dlf_feeds[collection]``) that is not listed in ``collections``.
+
+      The FlexForm option "Show only documents from the selected collection(s)" is stored under a different name (``excludeOther``) and has no effect. Set this property in TypoScript.
 
  - :Property:
       library
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the library that is named as copyright holder of the feed.
 
  - :Property:
       limit
@@ -437,6 +521,8 @@ The TypoScript part is necessary to switch the page rendering to a different pag
       :ref:`t3tsref:data-type-integer`
    :Default:
       50
+   :Description:
+      Maximum number of documents in the feed.
 
  - :Property:
       prependSuperiorTitle
@@ -444,24 +530,32 @@ The TypoScript part is necessary to switch the page rendering to a different pag
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Put the title of the superior work in front of the title. This is always done for documents without a title.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
  - :Property:
       title
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      Title of the feed.
 
  - :Property:
       description
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      Description of the feed.
 
 List View
 ---------
@@ -480,6 +574,8 @@ TypoScript Configuration
        Data type
    :Default:
        Default
+   :Description:
+      Description
 
  - :Property:
       itemsPerPage
@@ -487,6 +583,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       25
+   :Description:
+      Number of entries per page.
 
  - :Property:
       insertAbove
@@ -494,6 +592,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation above the list.
 
  - :Property:
       insertBelow
@@ -501,6 +601,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation below the list.
 
  - :Property:
       maximumNumberOfLinks
@@ -508,6 +610,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       10
+   :Description:
+      Maximum number of page links in the page navigation.
 
  - :Property:
       section
@@ -515,6 +619,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-string`
    :Default:
       showResults
+   :Description:
+      ID of the HTML element to which the links of the page navigation jump.
 
 FlexForm Configuration
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -528,6 +634,8 @@ FlexForm Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       limit
@@ -535,12 +643,16 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       25
+   :Description:
+      Not evaluated. Use ``list.paginate.itemsPerPage`` (see above) to set the number of documents per page.
 
  - :Property:
-      targetPid
+      targetPidPageView
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
  - :Property:
       getTitle
@@ -548,6 +660,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show the title of the parent document if a document has no title itself.
 
  - :Property:
       getStructurePath
@@ -555,6 +669,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show where in the structure of the document the search result is located (similar to a breadcrumb).
 
  - :Property:
       basketButton
@@ -562,12 +678,24 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show a button that adds the document to the basket.
 
  - :Property:
       targetBasket
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Basket* plugin.
+
+ - :Property:
+      solrcore
+   :Data Type:
+      :ref:`t3tsref:data-type-integer`
+   :Default:
+   :Description:
+      UID of the Solr core.
 
 Media Player
 ------------
@@ -606,6 +734,35 @@ The MediaPlayer plugin is only active if the selected document has valid audio o
    :Description:
       ID value of the HTML element for the media player.
 
+ - :Property:
+      shareButtons
+   :Data Type:
+      array
+   :Default:
+   :Description:
+      Share buttons of the bookmark dialog.
+
+ - :Property:
+      equalizer.enabled
+   :Data Type:
+      :ref:`t3tsref:data-type-boolean`
+   :Default:
+      1
+   :Description:
+      Show the equalizer. See :ref:`eq_configuration` for the presets.
+
+ - :Property:
+      constants.prevChapterTolerance
+   :Data Type:
+      :ref:`t3tsref:data-type-integer`
+   :Default:
+      5
+   :Description:
+      Number of seconds after the start of a chapter in which "previous chapter" jumps to the previous chapter instead of the start of the current one.
+
+The player has more options, which are only available in TypoScript. They are
+explained in the :ref:`commented example <mediaplayer_configuration>`.
+
 Metadata
 --------
 
@@ -639,14 +796,16 @@ Metadata
    :Default:
       1
    :Description:
+      Link the title to the page given by ``targetPid``.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
 
    :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
  - :Property:
       getTitle
@@ -655,6 +814,7 @@ Metadata
    :Default:
       1
    :Description:
+      Show the title of the parent document if the document has no title itself.
 
  - :Property:
       showFull
@@ -663,6 +823,7 @@ Metadata
    :Default:
       1
    :Description:
+      Show all available metadata. Otherwise only the metadata that is marked for list views is shown.
 
  - :Property:
       rootline
@@ -671,6 +832,11 @@ Metadata
    :Default:
       0
    :Description:
+      Structure levels whose metadata is shown:
+
+      * 0: only the structure element to which the current page belongs
+      * 1: all structure elements from the top level down to the current page
+      * 2: only the metadata of the whole document (title data)
 
  - :Property:
       separator
@@ -679,6 +845,22 @@ Metadata
    :Default:
       `#`
    :Description:
+      Separator for metadata with several values. The default is only set by the FlexForm. Set the value if the plugin is used in TypoScript only, because multi-valued metadata leads to an error without it.
+
+ - :Property:
+      originalIiifMetadata
+   :Data Type:
+      :ref:`t3tsref:data-type-boolean`
+   :Default:
+      0
+   :Description:
+      Show the metadata of IIIF manifests exactly as given in the manifest.
+
+.. note::
+
+   The FlexForm also offers ``iiifMetadataWrap``, ``displayIiifDescription``,
+   ``displayIiifRights`` and ``displayIiifLinks``. These options are currently
+   not evaluated when the metadata is rendered.
 
 .. _multiview:
 
@@ -689,8 +871,8 @@ The Multi View plugin opens a grid in which several documents can be shown
 side by side, each embedded in its own frame. The documents and their pages
 are selected through the request parameters :code:`tx_dlf[multiview]` and
 :code:`tx_dlf[multiViewSource][<n>]`. A URL is normally not assembled by hand:
-the *Add Source* tool of the :ref:`Toolbox` (``multiViewAddSourceTool``)
-appends the current document to the grid. The grid layout (position and size of
+the ``multiViewAddSourceTool`` of the :ref:`Toolbox <plugin-toolbox>` offers an
+input field for the URL of another document and adds that document to the grid. The grid layout (position and size of
 each frame) is created with `Gridstack <https://gridstackjs.com/>`__ and is
 remembered in a cookie, so it is preserved for the current user.
 
@@ -751,6 +933,8 @@ TypoScript Configuration
       Default
    :Values:
       Values
+   :Description:
+      Description
 
  - :Property:
       features
@@ -776,6 +960,8 @@ TypoScript Configuration
       * pageStepForward
       * pagesBackward
       * pagesForward
+   :Description:
+      Navigation elements in the order in which they are shown. ``pagesBackward`` and ``pagesForward`` are only available in TypoScript.
 
  - :Property:
       pageStep
@@ -783,15 +969,21 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       5
+   :Description:
+      Number of pages that ``pageStepBack`` and ``pageStepForward`` skip.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *List View* plugin, to which the ``listView`` link leads back.
 
 OAI-PMH
 -------
+
+The plugin provides an OAI-PMH 2.0 interface. Place it on a page of its own and include the TypoScript template "OAI-PMH Plugin Configuration" there, which switches the page rendering to XML output.
 
 TypoScript Configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -807,18 +999,24 @@ TypoScript Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       library
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the library that provides the data (repository name, contact etc.).
 
  - :Property:
       solrcore
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the Solr core.
 
  - :Property:
       limit
@@ -826,6 +1024,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       5
+   :Description:
+      Number of records per response.
 
  - :Property:
       solrLimit
@@ -833,6 +1033,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       50000
+   :Description:
+      Maximum number of results that are requested from Solr.
 
  - :Property:
       expired
@@ -840,6 +1042,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1800
+   :Description:
+      Lifetime of resumption tokens in seconds.
 
  - :Property:
       showUserDefined
@@ -847,12 +1051,16 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Also provide collections that were defined by frontend users as sets.
 
  - :Property:
       stylesheet
    :Data Type:
       :ref:`t3tsref:data-type-resource`
    :Default:
+   :Description:
+      XSL stylesheet that browsers use to display the XML output.
 
 Page Grid
 ---------
@@ -871,6 +1079,8 @@ TypoScript Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       paginate.itemsPerPage
@@ -878,6 +1088,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       10
+   :Description:
+      Number of thumbnails per page. The default applies to TypoScript. For plugins that are added in the backend, the FlexForm sets 24.
 
  - :Property:
       placeholder
@@ -891,8 +1103,10 @@ TypoScript Configuration
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
 Page View
 ---------
@@ -926,7 +1140,7 @@ TypoScript Configuration
  - :Property:
       features
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
       (none)
    :Description:
@@ -992,10 +1206,11 @@ TypoScript Configuration
  - :Property:
       targetBasket
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
 
    :Description:
+      ID of the page with the *Basket* plugin.
 
  - :Property:
       multiViewType
@@ -1005,6 +1220,15 @@ TypoScript Configuration
 
    :Description:
       Optional type for the Multi-View feature, see :ref:`Multi View <multiview>`.
+
+ - :Property:
+      fullscreenElementId
+   :Data Type:
+      :ref:`t3tsref:data-type-string`
+   :Default:
+      (value of ``elementId``)
+   :Description:
+      ID value of the HTML element that is shown in fullscreen mode. This setting exists only on the demo branch, see :ref:`demo-kiosk-fullscreen`.
 
 Search
 ------
@@ -1023,6 +1247,8 @@ TypoScript Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       itemsPerPage
@@ -1030,6 +1256,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       25
+   :Description:
+      Number of entries per page.
 
  - :Property:
       insertAbove
@@ -1037,6 +1265,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation above the list.
 
  - :Property:
       insertBelow
@@ -1044,6 +1274,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       1
+   :Description:
+      Show the page navigation below the list.
 
  - :Property:
       maximumNumberOfLinks
@@ -1051,6 +1283,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       10
+   :Description:
+      Maximum number of page links in the page navigation.
 
  - :Property:
       section
@@ -1058,6 +1292,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-string`
    :Default:
       showResults
+   :Description:
+      ID of the HTML element to which the links of the page navigation jump.
 
 FlexForm Configuration
 ^^^^^^^^^^^^^^^^^^^^^^
@@ -1071,12 +1307,16 @@ FlexForm Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       fulltext
    :Data Type:
       :ref:`t3tsref:data-type-boolean`
    :Default:
+   :Description:
+      Let the user choose between a search in the metadata and in the full texts.
 
  - :Property:
       fulltextPreselect
@@ -1084,6 +1324,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Preselect the full text search.
 
  - :Property:
       datesearch
@@ -1091,12 +1333,16 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show input fields to restrict the search to a period.
 
  - :Property:
       solrcore
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+   :Description:
+      UID of the Solr core.
 
  - :Property:
       extendedSlotCount
@@ -1104,37 +1350,48 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       0
+   :Description:
+      Number of input rows of the extended search. With 0, the extended search is not shown.
 
  - :Property:
       extendedFields
    :Data Type:
-      :ref:`t3tsref:data-type-integer`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
-      0
+   :Description:
+      Index names of the metadata fields that are offered in the extended search.
 
  - :Property:
       searchIn
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      Offer to restrict the search to the current document (``document``), the current collection (``collection``) or both (``all``). With ``none``, no such choice is offered.
 
  - :Property:
       collections
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      UIDs of the collections to which the search is restricted.
 
  - :Property:
       facets
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      Index names of the metadata fields that are shown as facets.
 
  - :Property:
       facetCollections
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      UIDs of the collections that are shown in the collection facet. If empty, all collections are shown.
 
  - :Property:
       limitFacets
@@ -1142,6 +1399,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-integer`
    :Default:
       15
+   :Description:
+      Maximum number of values per facet.
 
  - :Property:
       resetFacets
@@ -1149,12 +1408,17 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show links that remove a selected facet.
 
  - :Property:
       sortingFacets
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+      count
+   :Description:
+      Sort the facet values by number of hits (``count``) or alphabetically (``index``).
 
  - :Property:
       suggest
@@ -1162,6 +1426,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       1
+   :Description:
+      Show suggestions while typing. This requires an index of suggestions, see :ref:`suggest_build`.
 
  - :Property:
       showLogicalPageField
@@ -1169,6 +1435,8 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Currently without effect.
 
  - :Property:
       showSingleResult
@@ -1176,18 +1444,24 @@ FlexForm Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Currently without effect.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *List View* plugin that shows the results. If empty, the Search plugin shows them itself.
 
  - :Property:
       targetPidPageView
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
 .. _sru:
 
@@ -1249,10 +1523,10 @@ FlexForm Configuration
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
-      (the extension's main Solr core)
+      (the main Solr core)
    :Description:
-      The Solr core to search. If empty, the main Solr core from the
-      extension configuration is used.
+      The Solr core to search. If empty, the main Solr core is used, i.e. the
+      TypoScript constant ``plugin.tx_dlf.persistence.solrCoreUid``.
 
  - :Property:
       maximumRecords
@@ -1323,7 +1597,9 @@ page has no OCR data). Its children are a ``parent`` element with the
 link) and one ``fulltexthit`` element per OCR hit with the attributes
 ``x1``, ``y1``, ``x2``, ``y2`` (absolute image coordinates) and ``preview``
 (a page thumbnail). A ``fulltexthit`` contains a ``span`` element with a
-snippet of the matched text. Example::
+snippet of the matched text. Example:
+
+.. code-block:: xml
 
     <srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/" version="1.2">
       <srw:version>1.2</srw:version>
@@ -1369,18 +1645,24 @@ TypoScript Configuration
       Data type
    :Default:
       Default
+   :Description:
+      Description
 
  - :Property:
       collections
    :Data Type:
-      `t3tsref:data-type-list`
+      :ref:`t3tsref:data-type-string` (comma separated list)
    :Default:
+   :Description:
+      UIDs of the collections that are counted. If empty, all collections are counted.
 
  - :Property:
       description
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+   :Description:
+      Text that is shown. The placeholders ``###TITLES###`` and ``###VOLUMES###`` are replaced by the numbers of titles and volumes.
 
 Table Of Contents
 -----------------
@@ -1420,6 +1702,8 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show a button that adds a structure element to the basket.
 
  - :Property:
       showFull
@@ -1427,23 +1711,29 @@ TypoScript Configuration
       :ref:`t3tsref:data-type-boolean`
    :Default:
       0
+   :Description:
+      Show the complete table of contents, instead of only the branch to which the current page belongs.
 
  - :Property:
       targetBasket
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Basket* plugin.
 
  - :Property:
       targetPid
    :Data Type:
-      `t3tsref:data-type-page-id`
+      :ref:`t3tsref:data-type-integer` (page ID)
    :Default:
+   :Description:
+      ID of the page with the *Page View* plugin, which opens the documents.
 
  - :Property:
       titleReplacements
    :Data Type:
-      `t3tsref:data-type-list`
+      array
    :Default:
       0 {
          type = issue
@@ -1458,12 +1748,20 @@ TypoScript Configuration
       when the label is empty. The defined fields are used for
       replacement.
 
+.. _plugin-toolbox:
+
 Toolbox
 -------
 
-Toolbox Plugin is a plugin which can be used to display a selection of tools for the current page. The available tools are configured in the TypoScript.
+Toolbox Plugin is a plugin which can be used to display a selection of tools for the current page. The tools must be configured in TypoScript, see the note below.
 
 'tools' is a required property which must contain at least one of the supported tools. The plugin will only be rendered if at least one tool is configured and supported for the current page.
+
+.. note::
+
+   The FlexForm of the plugin stores the selected tools under different names
+   (e.g. ``tx_dlf_scoretool``) than those that the plugin evaluates
+   (``scoreTool``). Therefore use TypoScript to select the tools.
 
 TypoScript Configuration
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1485,21 +1783,21 @@ TypoScript Configuration
  - :Property:
       tools
    :Data Type:
-      `t3tsref:data-type-string`
+      :ref:`t3tsref:data-type-string`
    :Default:
    :Values:
       * annotationTool
       * audioVideoTool
+      * fileDownloadTool
       * fulltextDownloadTool
       * fulltextTool
       * imageDownloadTool
       * imageManipulationTool
       * modelDownloadTool
       * multiViewAddSourceTool
-      * fileDownloadTool
       * rotationTool
-      * searchInDocumentTool
       * scoreTool
+      * searchInDocumentTool
       * viewerSelectionTool
       * zoomTool
 
@@ -1510,14 +1808,17 @@ TypoScript Configuration
    :Default:
       0
    :Values:
-      0: show tools as single <li> elements
-      1: show tools as list inside the <ul> element
+      * 0: show tools as single ``<li>`` elements
+      * 1: show tools as list inside the ``<ul>`` element
 
  - :Property:
-      solrCoreUid
+      solrcore
    :Data Type:
       :ref:`t3tsref:data-type-integer`
    :Default:
+      (the main Solr core)
+   :Values:
+      UID of the Solr core for the ``searchInDocumentTool``. If empty, the main Solr core is used, i.e. the TypoScript constant ``plugin.tx_dlf.persistence.solrCoreUid``.
 
 Tools
 ^^^^^
@@ -1528,8 +1829,16 @@ the :code:`tools` property selects which tools are shown (comma separated)
 and the individual tool options follow as sibling properties. There is no
 separate :typoscript:`plugin.tx_dlf_<tool>.` object per tool.
 
-Audio Video Tool
+The tools are shown in the order in which they are listed. The names are case
+sensitive and must be separated by commas without spaces.
+
+Annotation Tool
 ~~~~~~~~~~~~~~~
+
+This tool (``annotationTool``) switches the display of annotations on the page image on and off. It is only shown for pages of IIIF documents that have annotations.
+
+Audio Video Tool
+~~~~~~~~~~~~~~~~
 
 This tool loads the buttons for the audio label image, equalizer and marker table.
 
@@ -1539,11 +1848,26 @@ This tool loads the buttons for the audio label image, equalizer and marker tabl
     plugin.tx_dlf_toolbox {
         settings {
             tools = audioVideoTool
+            # needed for the button of the audio label image
+            constants.showAudioLabelImage = 1
         }
     }
 
+Download Tools
+~~~~~~~~~~~~~~
+
+There are several tools that offer files for download:
+
+* ``imageDownloadTool``: images of the current page (file groups ``useGroupsDownloadImage``)
+* ``fulltextDownloadTool``: plain text of the current page
+* ``fileDownloadTool``: files of the page and the whole work, e.g. PDF files (file groups ``useGroupsDownloadFile``)
+* ``modelDownloadTool``: 3D model, see below
+
+The file groups are set in the :ref:`extension configuration <extension-configuration>`.
+
 Fulltext Tool
 ~~~~~~~~~~~~~
+
 This tool adds an activation link for fulltext to the toolbox. If no fulltext is available for the current page, a span-tag is rendered instead.
 
 The default behavior is to show the fulltext after click on the toggle link. There is a TypoScript configuration to show the fulltext initially.
@@ -1569,8 +1893,8 @@ The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`
    :Default:
       0
    :Values:
-      0: show fulltext after click on toggle link
-      1: show fulltext on document load
+      * 0: show fulltext after click on toggle link
+      * 1: show fulltext on document load
 
  - :Property:
       fullTextScrollElement
@@ -1578,6 +1902,8 @@ The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`
       :ref:`t3tsref:data-type-string`
    :Default:
       (no default)
+   :Values:
+      CSS selector of the HTML element that is scrolled to the text line under the mouse pointer
 
 The fulltext is fetched and rendered by JavaScript into the `<div id="tx-dlf-toolbox-fulltext-selection">` of the pageview plugin.
 
@@ -1595,12 +1921,13 @@ The fulltext is fetched and rendered by JavaScript into the `<div id="tx-dlf-too
         }
     }
 
-Image Tool
-~~~~~~~~~~~~~~~~~~~~~~
-This tool adds buttons for rotating, zooming and manipulating the image to the toolbox and display them as list of elements.
+Image Tools
+~~~~~~~~~~~
+
+These tools add buttons for rotating, zooming and manipulating the image to the toolbox. In this example they are displayed as a list.
 
 ..  code-block:: typoscript
-    :caption: Example configuration for Image Tool
+    :caption: Example configuration for the image tools
 
     plugin.tx_dlf_toolbox {
         settings {
@@ -1614,8 +1941,6 @@ Model Download Tool
 
 This tool makes it possible to extract the model URL from the METS file or use the provided model parameter to provide a download URL.
 
-The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`:
-
 ..  code-block:: typoscript
     :caption: Example configuration for Model Download Tool
 
@@ -1624,6 +1949,11 @@ The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`
             tools = modelDownloadTool
         }
     }
+
+Multi View Add Source Tool
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+This tool (``multiViewAddSourceTool``) shows an input field for the URL of a document, which is then opened next to the current one in the :ref:`Multi View <multiview>`.
 
 Score Tool
 ~~~~~~~~~~
@@ -1649,8 +1979,8 @@ The provided MIDI output of `Verovio` is played using the `html-midi-player <htt
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Values:
-      * `default` or if the property is not set, the MIDI player will use a simple oscillator synth
-      * `built-in` or if the property is empty, the built-in sound font (`https://storage.googleapis.com/magentadata/js/soundfonts/sgm_plus`) of MIDI player is used
+      * `default` or if the property is not set: the MIDI player will use a simple oscillator synth
+      * `built-in` or if the property is empty: the built-in sound font (`https://storage.googleapis.com/magentadata/js/soundfonts/sgm_plus`) of MIDI player is used
       *  Custom URL to sound font e.g. `https://storage.googleapis.com/magentadata/js/soundfonts/sgm_plus`
 
 ..  code-block:: typoscript
@@ -1666,6 +1996,8 @@ The provided MIDI output of `Verovio` is played using the `html-midi-player <htt
 Search in Document Tool
 ~~~~~~~~~~~~~~~~~~~~~~~
 This tool adds a possibility to search all appearances of the phrase in the currently displayed document.
+
+The names of the input fields (``*InputName``) have no defaults. They must be set to the values listed below, as shown in the example.
 
 The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`:
 
@@ -1686,57 +2018,81 @@ The following settings are part of :typoscript:`plugin.tx_dlf_toolbox.settings.`
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
+      (the current page)
+   :Values:
+      Target URL of the search form
 
  - :Property:
       documentIdUrlSchema
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      empty
+      (empty)
    :Values:
-      https://host.de/items/*id*/record - example value
+      Schema for extracting the document ID from the document URL if the document is not stored in the database, e.g. ``https://host.de/items/*id*/record``
 
  - :Property:
       idInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[id]
+
+   :Values:
+      ``tx_dlf[id]``
+
+ - :Property:
+      pidInputName
+   :Data Type:
+      :ref:`t3tsref:data-type-string`
+   :Default:
+
+   :Values:
+      ``tx_dlf[pid]``
 
  - :Property:
       queryInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[query]
+
+   :Values:
+      ``tx_dlf[query]``
 
  - :Property:
       startInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[start]
+
+   :Values:
+      ``tx_dlf[start]``
 
  - :Property:
       pageInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[page]
+
+   :Values:
+      ``tx_dlf[page]``
 
  - :Property:
       highlightWordInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[highlight_word]
+
+   :Values:
+      ``tx_dlf[highlight_word]``
 
  - :Property:
       encryptedInputName
    :Data Type:
       :ref:`t3tsref:data-type-string`
    :Default:
-      tx_dlf[encrypted]
+
+   :Values:
+      ``tx_dlf[encrypted]``
 
 ..  code-block:: typoscript
     :caption: Example configuration for Search In Document Tool
@@ -1773,11 +2129,11 @@ The model URL is extracted from the METS file or taken from the provided model p
 .. _Plugin Validation:
 
 Validation
----------------
+----------
 
 The plugin renders an input field where a METS URL can be entered. After submission, the document is loaded and validated against the :ref:`DOMDocumentValidation Middleware`. For the validation to work, a corresponding configuration (see :ref:`DOMDocumentValidation Middleware Configuration`) must be present in your extension, and the type of this configuration must be provided to the plugin as a required parameter.
 
-:typoscript:`plugin.tx_dlf_validation.`
+:typoscript:`plugin.tx_dlf_validation.settings.`
 
 .. t3-field-list-table::
  :header-rows: 1

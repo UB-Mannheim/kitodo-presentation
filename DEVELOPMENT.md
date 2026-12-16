@@ -38,7 +38,7 @@ Build/Test/runTests.sh
 Build/Test/runTests.sh -w  # Watch mode
 ```
 
-Functional tests may only be run in Docker as they require more infrastructure to be set up.
+Functional tests require more infrastructure (a database, Solr and web servers). The script `runTests.sh` sets it up in Docker containers:
 
 ```bash
 Build/Test/runTests.sh -s functional
@@ -100,7 +100,7 @@ Starts the HTTP server and mounts the mandatory directory `Documentation-GENERAT
 composer docs:start
 ```
 
-Take a look at the documentation by opening <http://localhost:8000>
+Take a look at the documentation by opening <http://localhost:9000>
 in your browser.
 
 The server runs in detached mode, so you will need to stop it manually.

@@ -1,3 +1,5 @@
+.. _mediaplayer_configuration:
+
 =============
 Configuration
 =============
@@ -19,7 +21,7 @@ These may contain placeholders that substitute timecode or metadata information.
    - :Placeholder:
          ``{<metadata>}`` (replace ``<metadata>`` by the index name of a configured metadata entry)
      :Description:
-         Metadatum in current document
+         Metadata value of the current document
 
    - :Placeholder:
          ``{url}``
@@ -73,9 +75,9 @@ For information on equalizer configuration, see :ref:`the equalizer subpage <eq_
          0 {
            // Type of the button/icon: 'material' or 'image'
            type = material
-           // For material icons, this is the icon key (https://material.io/icons)
+           // For material icons, this is the icon key (https://fonts.google.com/icons)
            icon = email
-           // Key in to specified language file shown as tooltip
+           // Key in the specified language file shown as tooltip
            titleTranslationKey = share.email.tooltip
            // Template of generated link target. Placeholders may be used.
            hrefTemplate = mailto:?body={url}%0A%0A
@@ -98,7 +100,7 @@ For information on equalizer configuration, see :ref:`the equalizer subpage <eq_
          }
        }
 
-       // Captions that can be shown shown on generated screenshots
+       // Captions that can be shown on generated screenshots
        screenshotCaptions {
          0 {
            // Horizontal position: left, center, right
@@ -152,12 +154,29 @@ For information on equalizer configuration, see :ref:`the equalizer subpage <eq_
      }
    }
 
-Additional TypoScript Setup
-===========================
+Audio Video Tool
+================
 
-To ensure that the correct templates and view-functions are loaded for the audio/video mediaplayer, an additional TypoScript configuration is required.
+The buttons for the audio label image, the equalizer and the marker table are part of the :ref:`Toolbox plugin <plugin-toolbox>`. Add the ``audioVideoTool`` to the tools and copy the constants of the player, so that both plugins use the same values:
 
-First, define variables that indicate whether the current document contains audio or video content. These variables are evaluated dynamically and passed to the plugin:
+.. code-block:: typoscript
+
+   plugin.tx_dlf_toolbox {
+       settings {
+           tools = audioVideoTool
+           # copy constants from the media player into the toolbox
+           constants < plugin.tx_dlf_mediaplayer.settings.constants
+       }
+   }
+
+This block must be placed below the configuration of the media player. Otherwise the constants are not defined yet when they are copied.
+
+The tool detects by itself whether the current page has audio or video files.
+
+Conditions for Audio and Video
+==============================
+
+For your own templates, the TypoScript conditions ``isAudio`` and ``isVideo`` check whether the current document has audio or video content. The following example passes the result to the page template:
 
 .. code-block:: typoscript
 
@@ -171,30 +190,6 @@ First, define variables that indicate whether the current document contains audi
    [isAudio({$plugin.tx_dlf.persistence.storagePid})]
        page.10.variables.isAudio.value = 1
    [END]
-
    [isVideo({$plugin.tx_dlf.persistence.storagePid})]
        page.10.variables.isVideo.value = 1
    [END]
-
-These conditions ensure that the frontend correctly detects the media type and loads the appropriate templates and functionality for either audio or video playback. 
-This Block needs to be above the toolbox configuration. So the variables are defined, before they got copied into the tx_dlf_audiovideotool plugin.
-
-Next, extend the toolbox plugin to register the audiovideotool. This makes the player variables available within the Kitodo toolbox and reuses shared functionality:
-
-.. code-block:: typoscript
-
-   plugin.tx_dlf_audiovideotool < plugin.tx_dlf_toolbox
-   plugin.tx_dlf_audiovideotool {
-       settings {
-           tools = audioVideoTool
-           
-           # copy constants from Mediaplayer into the plugin
-           constants < plugin.tx_dlf_mediaplayer.settings.constants
-
-           # copy variables into the plugin
-           isAudio < page.10.variables.isAudio.value
-           isVideo < page.10.variables.isVideo.value
-       }
-   }
-
-The configuration above links the audiovideotool with the existing media player settings and ensures that all constants (e.g., seek steps, captions, and behavior) are reused consistently.

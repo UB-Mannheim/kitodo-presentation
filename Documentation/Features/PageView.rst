@@ -133,7 +133,7 @@ Tools for Basket Plugin
 There are additional tools for the basket plugin:
 
 *   **Magnifier**: Show zoomed page at mouse location in a separate panel.
-*   **Cropping Tool**: Select a region that should be added to the baseket.
+*   **Cropping Tool**: Select a region that should be added to the basket.
 
 To insert links for activating these tools into the default PageView template, the following settings may be used:
 

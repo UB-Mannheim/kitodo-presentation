@@ -10,6 +10,11 @@ Features and Testing
 
 This is a list of features and how to do some functional tests.
 
+The following features are described on separate pages:
+
+*  :doc:`PageView`
+*  :doc:`MediaPlayer/Index`
+
 F-1 Search
 ==========
 
@@ -35,7 +40,7 @@ F-1-5 Search In Document
 
 
 F-10 Basket
-==========
+===========
 
 In the ListView it is possible to place an "Add-To-Basket" button. The list entry will be put in a basket.
-The basket itself must be configures on the same or a separate page.
+The basket itself must be configured on the same or a separate page.

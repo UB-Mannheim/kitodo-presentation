@@ -164,7 +164,7 @@ Plugins
 
 If you would like to extend the player, one way is to write a "player plugin".
 This is intended for situations where you would like to add functionality by using the existing ``DlfMediaPlayer`` API.
-It is, for example, used to provide an table to a marker table that connects to a player instance. Roughly:
+It is, for example, used to provide a marker table that connects to a player instance. Roughly:
 
 .. code-block:: javascript
 

@@ -60,4 +60,4 @@ with the map as the growing pane and the fulltext as a fixed-width second pane
 to the right of the image. Activating the fulltext therefore no longer covers
 the page image; the image simply gets a bit narrower, and deactivating the
 fulltext returns the image to full width. This layout is provided by the
-:ref:`aurora theme <demo-themes>`.
+:ref:`aurora theme <aurora-theme>`.

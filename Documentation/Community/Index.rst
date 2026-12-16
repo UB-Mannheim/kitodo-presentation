@@ -20,12 +20,12 @@ All sources of Kitodo.Presentation and other Kitodo software are hosted at
 If you find a bug, please report it to the Kitodo.Presentation
 `issue tracker on GitHub <https://github.com/kitodo/kitodo-presentation/issues>`_.
 
-Pull Requests are greatly appreciated! ;-)
+Pull requests are greatly appreciated.
 
 Mailing Lists
 -------------
 
-If you have questions about this extensions or about other
+If you have questions about this extension or about other
 `Kitodo <https://www.kitodo.org/en/>`_ components you may check the mailing
 lists of Kitodo:
 
