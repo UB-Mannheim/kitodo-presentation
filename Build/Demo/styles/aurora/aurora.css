@@ -837,7 +837,7 @@ body > form button:focus-visible {
 
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-imagedownload      { order: 21; }
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-fulltextdownload   { order: 22; }
-#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-pdfdownload        { order: 23; }
+#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-filedownload       { order: 23; }
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-modeldownload      { order: 24; }
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-score              { order: 25; }
 
@@ -955,14 +955,14 @@ body > form button:focus-visible {
 /* The download group shares a consistent, slightly distinct look. */
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-imagedownload a,
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-fulltextdownload a,
-#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-pdfdownload a {
+#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-filedownload a {
     background: #fff;
     border-color: var(--a-border);
 }
 
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-imagedownload a:hover,
 #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-fulltextdownload a:hover,
-#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-pdfdownload a:hover {
+#main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-filedownload a:hover {
     background: var(--a-accent-soft);
     border-color: var(--a-accent);
 }
@@ -993,8 +993,8 @@ body > form button:focus-visible {
 /* Nested download actions keep their own chips + glyphs. */
 #main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-imagedownload a::before   { content: "⬇"; }
 #main .frame:has([id^="tx-dlf-tools-"]) #tx-dlf-tools-fulltextdownload::before  { content: "⬇"; }
-#main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-pdfdownload .tx-dlf-tools-pdf-page a::before { content: "📄"; }
-#main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-pdfdownload .tx-dlf-tools-pdf-work a::before { content: "📚"; }
+#main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-filedownload .tx-dlf-tools-filedownload-page a::before { content: "📄"; }
+#main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-filedownload .tx-dlf-tools-filedownload-work a::before { content: "📚"; }
 #main .frame:has([id^="tx-dlf-tools-"]) #tx-dlf-score-download::before          { content: "🎼"; }
 #main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-score a::before           { content: "🎼"; }
 #main .frame:has([id^="tx-dlf-tools-"]) .tx-dlf-tools-modeldownload a::before   { content: "🧊"; }
@@ -1291,7 +1291,7 @@ body > form button:focus-visible {
 
 :root[data-theme="dark"] #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-imagedownload a,
 :root[data-theme="dark"] #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-fulltextdownload a,
-:root[data-theme="dark"] #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-pdfdownload a {
+:root[data-theme="dark"] #main .frame:has([id^="tx-dlf-tools-"]) li.tx-dlf-tools-filedownload a {
     background: #262b39;
 }
 

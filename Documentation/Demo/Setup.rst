@@ -161,6 +161,14 @@ The script applies several workarounds that a fresh install otherwise needs:
 * The FE :code:`cacheHash.requireCacheHashPresenceParameters['tx_dlf[id]']`
   and :code:`pageNotFoundOnCHashError = 0` so a viewer request carrying
   :code:`tx_dlf[id]` renders uncached instead of 404ing on the missing cHash.
+* The extension setting :code:`general.urlAllowList` contains the host of the
+  sample data, because documents from hosts with a private address such as
+  :code:`127.0.0.1` are refused otherwise.
+* A small site extension in :file:`packages/demo-config` provides the
+  configuration of the validation form, because the validation is configured by
+  YAML files in active extensions. For the localhost demo, that configuration
+  accepts only documents from :code:`127.0.0.1` and
+  :code:`digi.bib.uni-mannheim.de`.
 * The viewer map container height is provided by the extension itself, so no
   theme CSS is needed for the viewer to render.
 

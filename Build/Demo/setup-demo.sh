@@ -35,6 +35,12 @@
 #   * FE `cacheHash.requireCacheHashPresenceParameters['tx_dlf[id]']` and
 #     `pageNotFoundOnCHashError = 0` so a viewer request carrying `tx_dlf[id]`
 #     renders uncached instead of 404ing on the missing cHash.
+#   * The extension setting `general.urlAllowList` contains the host of the
+#     sample data: the extension refuses to fetch documents from hosts with a
+#     private address (such as 127.0.0.1) unless they are listed there.
+#   * A small site extension (packages/demo-config) with the validation
+#     configuration, because the extension reads that from YAML files in
+#     active extensions.
 #   * The viewer map container height is provided by the extension itself
 #     (PageView.js falls back to 57em), so no theme CSS is needed.
 #
@@ -263,6 +269,53 @@ mkdir -p public/kitodo-demo
 # *directories* are copied, not their contents.)
 cp -R "$STYLES_DIR"/* "$SCRIPT_DIR/assets/"*.{css,js} public/kitodo-demo/
 
+# The validation configuration of the demo. The extension looks for it in
+# Configuration/Kitodo/Validation/<type>.yaml of every active extension, so the
+# site gets a minimal extension of its own. It is generated here and not
+# committed to the dlf extension, because it contains paths of this checkout and
+# must not allow 127.0.0.1 on other installations.
+log "Writing the site extension packages/demo-config"
+VALIDATION_DIR="packages/demo-config/Configuration/Kitodo/Validation"
+mkdir -p "$VALIDATION_DIR"
+cat > packages/demo-config/composer.json <<'JSON'
+{
+    "name": "stweil/kitodo-demo-config",
+    "description": "Configuration of the Kitodo.Presentation demo site, built by Build/Demo/setup-demo.sh",
+    "type": "typo3-cms-extension",
+    "license": "GPL-3.0-or-later",
+    "version": "1.0.0",
+    "require": { "typo3/cms-core": "^13.4" },
+    "extra": { "typo3/cms": { "extension-key": "kitodo_demo_config" } }
+}
+JSON
+{
+    if [ "$PUBLIC_BASE" = "0" ]; then
+        # The validation ignores general.urlAllowList and needs its own list to
+        # accept the local data server. The list is exclusive, so the host of
+        # the online examples must be included, too. A web installation gets no
+        # list: there every host with a public address is accepted.
+        echo "hostAllowList: '127.0.0.1, digi.bib.uni-mannheim.de'"
+    fi
+    # The pure-PHP XmlSchemasValidator (no Java needed) with the schemas from
+    # the committed test fixtures of this checkout.
+    cat <<YAML
+10:
+  title: 'METS / MODS / XLink (XSD)'
+  description: 'Validates the document against the METS, MODS and XLink XML schemas.'
+  className: 'Kitodo\Dlf\Validation\XmlSchemasValidator'
+  configuration:
+    mets:
+      namespace: 'http://www.loc.gov/METS/'
+      schemaLocation: 'file://${REPO}/Tests/Fixtures/Schemas/mets.xsd'
+    mods:
+      namespace: 'http://www.loc.gov/mods/v3'
+      schemaLocation: 'file://${REPO}/Tests/Fixtures/Schemas/mods.xsd'
+    xlink:
+      namespace: 'http://www.w3.org/1999/xlink'
+      schemaLocation: 'file://${REPO}/Tests/Fixtures/Schemas/xlink.xsd'
+YAML
+} > "$VALIDATION_DIR/demo.yaml"
+
 log "Writing composer.json"
 cat > composer.json <<JSON
 {
@@ -278,12 +331,18 @@ cat > composer.json <<JSON
         "typo3/cms-belog": "^13.4",
         "typo3/cms-install": "^13.4",
         "typo3/cms-fluid": "^13.4",
-        "kitodo/presentation": "dev-${BRANCH}"
+        "kitodo/presentation": "dev-${BRANCH}",
+        "stweil/kitodo-demo-config": "^1.0"
     },
     "repositories": [
         {
             "type": "path",
             "url": "${REPO}",
+            "options": { "symlink": true }
+        },
+        {
+            "type": "path",
+            "url": "packages/*",
             "options": { "symlink": true }
         },
         {
@@ -306,7 +365,13 @@ cat > composer.json <<JSON
 JSON
 
 log "composer install (this can take a while the first time)"
-composer install --no-interaction --no-progress
+if [ -f composer.lock ] && ! grep -q '"name": "stweil/kitodo-demo-config"' composer.lock; then
+    # A site from an older version of this script: add the site extension to the
+    # lock file, because "composer install" refuses an outdated one.
+    composer update --no-interaction --no-progress stweil/kitodo-demo-config
+else
+    composer install --no-interaction --no-progress
+fi
 
 # --- local sample document -----------------------------------------------
 # A self-contained sample (METS + 3 placeholder pages, thumbnails, ALTO
@@ -492,7 +557,7 @@ plugin.tx_dlf_toolbox {
         # the matching content (annotation lists, audio/video files, fulltext,
         # 3D model, score file, ...). multiViewAddSourceTool is last (a
         # convenience action, not a primary view control).
-        tools = zoomTool,rotationTool,fulltextTool,imageManipulationTool,annotationTool,audioVideoTool,modelDownloadTool,imageDownloadTool,fulltextDownloadTool,pdfDownloadTool,scoreTool,searchInDocumentTool,viewerSelectionTool,multiViewAddSourceTool
+        tools = zoomTool,rotationTool,fulltextTool,imageManipulationTool,annotationTool,audioVideoTool,modelDownloadTool,imageDownloadTool,fulltextDownloadTool,fileDownloadTool,scoreTool,searchInDocumentTool,viewerSelectionTool,multiViewAddSourceTool
         # The fulltext control appends the OCR text to the element named here.
         # It has no default, so without it getElementById("") is null and the
         # text is silently skipped (the region overlay still works, since that
@@ -569,24 +634,13 @@ plugin.tx_dlf_oaipmh {
 }
 
 # The validation form. It validates an arbitrary XML document URL against the
-# configured validators and lists the results. The demo wires up the pure-PHP
-# XmlSchemasValidator (no Java needed) with the METS / MODS / XLink schemas from
-# the committed test fixtures, referenced by file:// to this checkout (always
-# present, since dlf is symlinked in from here). The form is an ordinary HTML
+# configured validators and lists the results. The form is an ordinary HTML
 # page (unlike /oai), so it needs no raw-XML TypoScript override.
-#
-# The form submits the validation type as the GET param "type", which is also
-# TYPO3's reserved page-typeNum param: a non-numeric value makes
-# PrepareTypoScriptFrontendRendering 500 ("No page configured for type=...")
-# before the dlf middleware ever runs. The demo has no site routes, so the type
-# is named "0" -- a valid typeNum (the root page) and a valid config key -- so
-# the request resolves and the middleware can intercept it.
-plugin.tx_dlf_validationform {
+plugin.tx_dlf_validation {
     settings {
-        # The validation type the form submits; it is looked up under
-        # plugin.tx_dlf.settings.domDocumentValidation (below). Must be numeric
-        # (see the note above) -- "0" doubles as the root page's typeNum.
-        type = 0
+        # The name of the validation configuration, which is the file
+        # packages/demo-config/Configuration/Kitodo/Validation/demo.yaml.
+        type = demo
     }
 }
 # The multi-view plugin: a draggable grid of <iframe>s, each embedding the page
@@ -615,32 +669,6 @@ plugin.tx_dlf_search {
         targetPidPageView = 1
     }
 }
-plugin.tx_dlf.settings {
-    domDocumentValidation {
-        0 {
-            10 {
-                title = METS / MODS / XLink (XSD)
-                description = Validates the document against the METS, MODS and XLink XML schemas.
-                className = Kitodo\Dlf\Validation\XmlSchemasValidator
-                configuration {
-                    mets {
-                        namespace = http://www.loc.gov/METS/
-                        schemaLocation = file://__REPO__/Tests/Fixtures/Schemas/mets.xsd
-                    }
-                    mods {
-                        namespace = http://www.loc.gov/mods/v3
-                        schemaLocation = file://__REPO__/Tests/Fixtures/Schemas/mods.xsd
-                    }
-                    xlink {
-                        namespace = http://www.w3.org/1999/xlink
-                        schemaLocation = file://__REPO__/Tests/Fixtures/Schemas/xlink.xsd
-                    }
-                }
-            }
-        }
-    }
-}
-
 page = PAGE
 page.shortcutIcon = kitodo-favicon.ico
 page {
@@ -768,7 +796,7 @@ TS
 # Escape the "&" characters of __MULTIVIEW_TEXT__ (the HTML link's &amp;) for
 # sed, where an unescaped & in the replacement means "the whole match".
 MULTIVIEW_TEXT_SED=${MULTIVIEW_TEXT//&/\\&}
-sed -i.bak -e "s|__SAMPLE_URL__|${SAMPLE_URL}|g" -e "s|__EXAMPLE_OPTIONS__|${EXAMPLE_OPTIONS}|g" -e "s|__STYLE_OPTIONS__|${STYLE_OPTIONS}|g" -e "s|__MULTIVIEW_TEXT__|${MULTIVIEW_TEXT_SED}|g" -e "s|__REPO__|${REPO}|g" -e "s|__BASE_PATH__|${BASE_PATH}|g" demo.typoscript && rm -f demo.typoscript.bak
+sed -i.bak -e "s|__SAMPLE_URL__|${SAMPLE_URL}|g" -e "s|__EXAMPLE_OPTIONS__|${EXAMPLE_OPTIONS}|g" -e "s|__STYLE_OPTIONS__|${STYLE_OPTIONS}|g" -e "s|__MULTIVIEW_TEXT__|${MULTIVIEW_TEXT_SED}|g" -e "s|__BASE_PATH__|${BASE_PATH}|g" demo.typoscript && rm -f demo.typoscript.bak
 
 # --- write the bootstrap/seed script -------------------------------------
 # Patches the FE cache-hash settings and seeds the database (storage page,
@@ -777,6 +805,15 @@ log "Writing bootstrap.php (settings patch + database seed)"
 cat > bootstrap.php <<'PHP'
 <?php
 declare(strict_types=1);
+
+// 0. Bootstrap TYPO3 and add the default extension configuration to
+//    settings.php. On a re-run, 'typo3 setup --force' writes a new settings.php
+//    without it, and the patch below needs the complete configuration.
+$classLoader = require __DIR__ . '/vendor/autoload.php';
+\TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::run(1, \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::REQUESTTYPE_CLI);
+\TYPO3\CMS\Core\Core\Bootstrap::init($classLoader, true);
+\TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Configuration\ExtensionConfiguration::class)
+    ->synchronizeExtConfTemplateWithLocalConfigurationOfAllExtensions();
 
 // 1. Make the DLF viewer render uncached when tx_dlf[id] is present.
 //    Without these two settings a viewer request 404s on the missing cHash.
@@ -799,26 +836,28 @@ if (is_file($settingsFile)) {
     //   * requiredMetadataFields -> "document_format" only. The default also
     //     requires "record_id", but the local samples have none, so indexing
     //     them would be rejected by the mandatory-field validation.
-    if (isset($cfg['EXTENSIONS']['dlf']['solr'])) {
-        $cfg['EXTENSIONS']['dlf']['solr']['host'] = '127.0.0.1';
-        // DATA_PORT is passed in by the shell as an environment variable (the
-        // bootstrap.php heredoc is quoted, so it cannot interpolate the shell
-        // value directly); it is the port of the data server running the
-        // Solr emulator.
-        $cfg['EXTENSIONS']['dlf']['solr']['port'] = (int) getenv('DLF_DEMO_DATA_PORT');
-        $cfg['EXTENSIONS']['dlf']['solr']['path'] = '/';
+    if (!isset($cfg['EXTENSIONS']['dlf']['solr'], $cfg['EXTENSIONS']['dlf']['general'])) {
+        fwrite(STDERR, "settings.php has no configuration of the dlf extension\n");
+        exit(1);
     }
-    if (isset($cfg['EXTENSIONS']['dlf']['general'])) {
-        $cfg['EXTENSIONS']['dlf']['general']['requiredMetadataFields'] = 'document_format';
-    }
+    $cfg['EXTENSIONS']['dlf']['solr']['host'] = '127.0.0.1';
+    // DATA_PORT is passed in by the shell as an environment variable (the
+    // bootstrap.php heredoc is quoted, so it cannot interpolate the shell
+    // value directly); it is the port of the data server running the
+    // Solr emulator.
+    $cfg['EXTENSIONS']['dlf']['solr']['port'] = (int) getenv('DLF_DEMO_DATA_PORT');
+    $cfg['EXTENSIONS']['dlf']['solr']['path'] = '/';
+    $cfg['EXTENSIONS']['dlf']['general']['requiredMetadataFields'] = 'document_format';
+    // Documents are only fetched from hosts with a public address unless
+    // the host is listed. The host of the sample data is 127.0.0.1 for the
+    // local demo, and a web server may resolve its own name to a private
+    // address.
+    $cfg['EXTENSIONS']['dlf']['general']['urlAllowList'] = (string) parse_url((string) getenv('DLF_DEMO_DATA_URL'), PHP_URL_HOST);
     file_put_contents($settingsFile, "<?php return " . var_export($cfg, true) . ";\n");
-    echo "settings.php: FE cache-hash + Solr (emulated) patched\n";
+    echo "settings.php: FE cache-hash + Solr (emulated) + URL allow list patched\n";
 }
 
-// 2. Bootstrap TYPO3 for database access.
-$classLoader = require __DIR__ . '/vendor/autoload.php';
-\TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::run(1, \TYPO3\CMS\Core\Core\SystemEnvironmentBuilder::REQUESTTYPE_CLI);
-\TYPO3\CMS\Core\Core\Bootstrap::init($classLoader, true);
+// 2. Database access.
 $pool = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Database\ConnectionPool::class);
 
 // 2b. Clear any previously-indexed copies of the local sample documents.
@@ -1010,7 +1049,7 @@ $contents->insert('tt_content', [
 ]);
 $contents->delete('tt_content', ['uid' => 30]);
 $contents->insert('tt_content', [
-    'uid' => 30, 'pid' => 102, 'CType' => 'list', 'list_type' => 'dlf_validationform',
+    'uid' => 30, 'pid' => 102, 'CType' => 'list', 'list_type' => 'dlf_validation',
     'header' => 'XML validation', 'sorting' => 100,
 ]);
 // 6c. The multi-view on the root page. It renders the grid of page-viewer
@@ -1091,7 +1130,7 @@ INDEX_URLS=()
 INDEX_URLS_JOINED="$(printf '%s\n' "${INDEX_URLS[@]}")"
 
 log "Seeding the database (settings patch + pages)"
-DLF_DEMO_DATA_PORT="$DATA_PORT" DLF_DEMO_SAMPLE_URLS="$INDEX_URLS_JOINED" php bootstrap.php
+DLF_DEMO_DATA_PORT="$DATA_PORT" DLF_DEMO_DATA_URL="$DATA_URL" DLF_DEMO_SAMPLE_URLS="$INDEX_URLS_JOINED" php bootstrap.php
 
 log "Flushing caches"
 php vendor/bin/typo3 cache:flush

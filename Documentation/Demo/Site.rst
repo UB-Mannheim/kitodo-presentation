@@ -68,7 +68,7 @@ Subpages
    * - :code:`/oai`
      - A raw OAI-PMH endpoint (``dlf_oaipmh``), served as XML.
    * - :code:`/validation`
-     - The ``dlf_validationform`` plugin: validate a METS / IIIF / any XML
+     - The ``dlf_validation`` plugin: validate a METS / IIIF / any XML
        document URL against the configured schemas.
    * - :code:`/search`
      - The ``dlf_search`` plugin, backed by the emulated Apache Solr (see
