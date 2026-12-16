@@ -35,9 +35,9 @@ class ToolboxController extends AbstractController
 {
     public function __construct(
         protected readonly MediaPlayerService $mediaPlayerService
-    )
-    {
+    ) {
     }
+
     /**
      * @access private
      * @var AbstractDocument This holds the current document
